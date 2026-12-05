@@ -1,0 +1,3795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="aurora">
+  <title>UrbanX — JEE Main &amp; Advanced Physics &amp; Physical Chemistry | Urban &amp; Pluto</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Two-toned Dark Obsidian & Electric Blue (adapted on Aurora mineral-dark structure) */
+      --background: #060911;               /* deep dark obsidian */
+      --surface-container-low: #0b101b;    /* recessed obsidian panel / sidebar */
+      --surface-container: #101726;        /* primary obsidian card surface */
+      --surface-container-high: #172136;   /* raised hover / active tier */
+
+      /* Text */
+      --on-surface: #eef4ff;               /* crisp mist-white */
+      --on-surface-variant: #94a6c4;       /* cool slate-blue captions & metadata */
+
+      /* Borders */
+      --outline: #2e4266;                  /* stronger border; never body text */
+      --outline-variant: #1c2840;          /* subtle obsidian hairline */
+
+      /* Electric Blue Primary & Accents */
+      --primary: #3b82f6;                  /* signature electric blue */
+      --primary-bright: #38bdf8;           /* high-voltage cyan-blue highlight */
+      --on-primary: #040b18;
+      --primary-container: #102a52;        /* deep electric blue container */
+      --on-primary-container: #dbeafe;
+      --secondary: #64748b;                /* muted slate icons/baselines */
+      --tertiary: #34d399;                 /* emerald sage: solved / positive deltas */
+      --error: #f87171;                    /* error / negative marking */
+      --on-error: #1f0707;
+
+      /* Data series */
+      --data-1: #3b82f6;                   /* electric blue */
+      --data-2: #38bdf8;                   /* cyan sky */
+      --data-3: #f59e0b;                   /* amber */
+      --data-4: #34d399;                   /* emerald */
+      --data-context: #334155;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #121b2e 0%, #0b101b 100%);
+      --hero-glow: radial-gradient(ellipse 80% 50% at 15% 0%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%);
+      --blue-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary-bright) 14%, transparent);
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+
+      /* 3. Shared tokens */
+      --positive: #34d399;
+      --warning: #f59e0b;
+      --focus: #38bdf8;
+
+      /* Dashboard / Tool Type Scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset -- required on every artifact */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      background-image: var(--hero-glow);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 600;
+      line-height: 1.15;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    p {
+      margin: 0;
+      color: var(--on-surface-variant);
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    /* Header & Brand Bar */
+    .site-header {
+      border-bottom: var(--hairline);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .logo-frame {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--hairline-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .brand-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-parent {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary-bright);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+      border-color: var(--outline-variant);
+    }
+
+    /* Hero + KPI Ribbon */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-lg);
+    }
+    .hero-lede {
+      max-width: 62ch;
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-sm);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary-bright);
+    }
+    .metric-delta.is-positive {
+      color: var(--tertiary);
+    }
+
+    /* Buttons & Interactive Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0 var(--space-lg);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-bright);
+      border-color: var(--primary-bright);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 var(--space-md);
+      font-size: 0.85rem;
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--outline-variant);
+      color: var(--on-surface-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+
+    /* Section Header */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .section-sub {
+      margin-top: var(--space-xs);
+      max-width: 65ch;
+    }
+
+    /* Filter Chips & Form Controls */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .chip {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .chip:hover {
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .chip.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+    .input-box, .select-box {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+    }
+    .select-box {
+      padding-right: var(--space-xl);
+    }
+    .input-box:focus, .select-box:focus {
+      border-color: var(--primary-bright);
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+
+    /* Simulation Library Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .sim-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: border-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .sim-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .sim-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .badge-blue {
+      background: var(--blue-tint);
+      color: var(--primary-bright);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-sage {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+    .badge-amber {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+    }
+    .sim-formula-preview {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.9rem;
+      color: var(--on-primary-container);
+      overflow-x: auto;
+    }
+    .sim-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+
+    /* Interactive HTML5 Canvas & 3D Sandbox */
+    .sandbox-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .canvas-stage {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .canvas-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 410px;
+      height: 410px;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    #sim-canvas, #three-container {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #three-container {
+      display: none;
+    }
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: var(--space-sm);
+    }
+    .telemetry-cell {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .telemetry-val {
+      font-family: var(--font-label);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--primary-bright);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .controls-well {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .slider-row {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .slider-inputs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 86px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .num-mini {
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      text-align: right;
+    }
+
+    /* Practice Modules (HC Verma & N. Awasthi) */
+    .practice-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .problem-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      max-height: 560px;
+      overflow-y: auto;
+      padding-right: var(--space-xs);
+    }
+    .problem-item-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .problem-item-btn:hover {
+      border-color: var(--outline);
+      background: var(--surface-container-high);
+    }
+    .problem-item-btn.is-active {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .problem-stage {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .option-btn {
+      min-height: 48px;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: var(--surface-container-high);
+    }
+    .option-btn.is-selected {
+      border-color: var(--primary-bright);
+      background: var(--primary-container);
+    }
+    .option-btn.is-correct {
+      border-color: var(--tertiary);
+      background: var(--sage-tint);
+    }
+    .option-btn.is-wrong {
+      border-color: var(--error);
+      background: var(--error-tint);
+    }
+    .solution-box {
+      background: var(--background);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .solution-box.is-visible {
+      display: flex;
+    }
+
+    /* CBT Exam Simulator */
+    .cbt-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 320px);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .cbt-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .timer-readout {
+      font-family: var(--font-label);
+      font-size: 1.35rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-bright);
+      background: var(--surface-container);
+      border: var(--hairline);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .pal-btn {
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pal-btn.status-answered {
+      background: var(--sage-tint);
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+    }
+    .pal-btn.status-review {
+      background: var(--amber-tint);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+    .pal-btn.status-visited {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .pal-btn.is-current {
+      outline: 2px solid var(--primary-bright);
+      outline-offset: 2px;
+    }
+    .legend-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: var(--space-xs);
+    }
+
+    /* Formula Hub */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .formula-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .formula-math {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      overflow-x: auto;
+      color: var(--on-surface);
+    }
+
+    /* CEO & Kota Mentorship Section */
+    .ceo-card {
+      display: grid;
+      grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+    .ceo-frame {
+      background: var(--background);
+      border: 2px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: center;
+    }
+    .mentor-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .mentor-pill {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      color: var(--on-primary-container);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--hairline);
+      background: var(--surface-container-low);
+      padding: var(--space-xl) var(--space-lg);
+      margin-top: var(--space-xl);
+    }
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+    .inline-toast {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      min-height: 1.25em;
+    }
+
+    .feedback-msg {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      display: none;
+    }
+    .feedback-msg.is-ok {
+      display: block;
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 40%, transparent);
+    }
+    .feedback-msg.is-err {
+      display: block;
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 40%, transparent);
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .sandbox-shell,
+      .practice-layout,
+      .cbt-shell,
+      .ceo-card,
+      .footer-inner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-lg); }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .palette-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-lockup">
+        <div class="logo-frame" title="Web_logo.png — UrbanX under Urban &amp; Pluto">
+          <img src="Web_logo.png" alt="UrbanX Official Logo" width="44" height="44" style="width: 100%; height: 100%; object-fit: contain; display: block;" onerror="handleImgFallback(this)">
+          <!-- Fallback SVG emblem if Web_logo.png is not adjacent -->
+          <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UrbanX Official Logo (Web_logo.png)" style="display: none;">
+            <rect width="64" height="64" rx="12" fill="#060911"/>
+            <ellipse cx="32" cy="32" rx="25" ry="12" transform="rotate(-24 32 32)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/>
+            <circle cx="51" cy="21" r="3.5" fill="#38bdf8"/>
+            <path d="M16 20V35C16 42.18 21.82 47 29 47C36.18 47 41 42.18 41 35V20" stroke="#3b82f6" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M35 20L49 44M49 20L35 44" stroke="#eef4ff" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <div class="brand-name">
+            <span>UrbanX</span>
+            <span class="badge badge-blue">JEE Main &amp; Adv</span>
+          </div>
+          <span class="brand-parent">Urban &amp; Pluto • Physics &amp; Physical Chemistry</span>
+        </div>
+      </div>
+
+      <nav class="nav-strip" aria-label="Primary Workspace Navigation">
+        <a class="nav-link" href="#simulations">Simulations</a>
+        <a class="nav-link" href="#sandbox">Canvas Sandbox</a>
+        <a class="nav-link" href="#practice">HCV &amp; Awasthi</a>
+        <a class="nav-link" href="#cbt-exam">CBT Simulator</a>
+        <a class="nav-link" href="#formula-hub">Formula Hub</a>
+        <a class="nav-link" href="#ceo-profile">Founder &amp; Kota</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- HERO & TELEMETRY KPI STRIP -->
+    <section class="hero-grid" aria-label="Platform Overview and Progress">
+      <div class="panel hero-copy">
+        <div>
+          <span class="data-label">Urban &amp; Pluto • Interactive JEE Preparation Engine</span>
+          <h1>Visualize Physics &amp; Physical Chemistry Before Solving a Single Equation.</h1>
+          <p class="hero-lede">
+            Master JEE Main and JEE Advanced with 18 interactive 2D/3D simulations across high-weightage chapters, a real-time HTML5 Canvas &amp; Three.js parameter sandbox, worked H.C. Verma &amp; N. Awasthi problem sets, and a timed NTA-pattern CBT exam simulator.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a href="#sandbox" class="btn btn-primary">
+            <i data-lucide="play" aria-hidden="true"></i>
+            Launch Interactive Sandbox
+          </a>
+          <a href="#cbt-exam" class="btn">
+            <i data-lucide="timer" aria-hidden="true"></i>
+            Start Timed CBT Mock
+          </a>
+          <button type="button" class="btn btn-ghost" id="btn-export-progress" onclick="exportStudyReport()">
+            <i data-lucide="download" aria-hidden="true"></i>
+            Export Study Log
+          </button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-tile">
+          <span class="data-label">Interactive Labs</span>
+          <span class="metric-value">18 Models</span>
+          <span class="metric-delta">6 High &amp; Core JEE Chapters</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="data-label">Book Modules Solved</span>
+          <span class="metric-value" id="kpi-solved-count">0 / 16</span>
+          <span class="metric-delta is-positive" id="kpi-solved-pct">0% Mastery Tracked</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="data-label">CBT Simulator Score</span>
+          <span class="metric-value" id="kpi-cbt-score">— / 40</span>
+          <span class="metric-delta" id="kpi-cbt-acc">10 JEE Main &amp; Adv Items</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="data-label">Pinned Formulas</span>
+          <span class="metric-value" id="kpi-pinned-count">0 Saved</span>
+          <span class="metric-delta">Searchable Equation Hub</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: 2D/3D SIMULATION LIBRARY -->
+    <section id="simulations" class="section-block">
+      <div class="section-head">
+        <div>
+          <h2>2D &amp; 3D Interactive Simulation Library</h2>
+          <p class="section-sub">
+            High- and core-weightage chapters mapped directly to JEE Main &amp; Advanced blueprints. Select any simulation to load its physics or chemical engine into the sandbox.
+          </p>
+        </div>
+        <span class="data-label" id="sim-count-label">Showing 18 simulations</span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="chip-group" role="group" aria-label="Filter simulations by chapter">
+          <button type="button" class="chip is-active" onclick="filterSims('all', this)">All Chapters</button>
+          <button type="button" class="chip" onclick="filterSims('Electrostatics', this)">Electrostatics</button>
+          <button type="button" class="chip" onclick="filterSims('Thermodynamics', this)">Thermodynamics PV</button>
+          <button type="button" class="chip" onclick="filterSims('Rotational Dynamics', this)">Rotational Dynamics</button>
+          <button type="button" class="chip" onclick="filterSims('Electrochemistry', this)">Electrochemistry</button>
+          <button type="button" class="chip" onclick="filterSims('Wave Optics', this)">Wave Optics YDSE</button>
+          <button type="button" class="chip" onclick="filterSims('Chemical Kinetics', this)">Chemical Kinetics</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="sim-search">Search Labs</label>
+          <input type="text" id="sim-search" class="input-box" placeholder="e.g. Carnot, Nernst, YDSE, Torque…" oninput="searchSims(this.value)">
+        </div>
+      </div>
+
+      <div id="sim-cards-grid" class="card-grid"></div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE HTML5 CANVAS & 3D WEBGL SANDBOX -->
+    <section id="sandbox" class="section-block">
+      <div class="section-head">
+        <div>
+          <h2>Interactive HTML5 Canvas &amp; 3D Simulation Sandbox</h2>
+          <p class="section-sub">
+            Manipulate variables in real time, watch live wavefronts, $P\text{–}V$ loops, vector fields, rigid-body rotation, or reaction kinetics evolve, and switch to 3D apparatus view.
+          </p>
+        </div>
+        <div class="chip-group">
+          <button type="button" class="chip is-active" id="mode-btn-ydse" onclick="switchSandboxMode('ydse')">Wave Optics YDSE</button>
+          <button type="button" class="chip" id="mode-btn-pv" onclick="switchSandboxMode('pv')">PV Cycle Engine</button>
+          <button type="button" class="chip" id="mode-btn-electro" onclick="switchSandboxMode('electro')">Electrostatics</button>
+          <button type="button" class="chip" id="mode-btn-rot" onclick="switchSandboxMode('rot')">Rotational Pulley</button>
+          <button type="button" class="chip" id="mode-btn-kinetics" onclick="switchSandboxMode('kinetics')">Chemical Kinetics</button>
+          <button type="button" class="chip" id="mode-btn-echem" onclick="switchSandboxMode('echem')">Nernst Cell</button>
+        </div>
+      </div>
+
+      <div class="sandbox-shell">
+        <div class="canvas-stage">
+          <div class="canvas-header">
+            <div>
+              <span class="data-label" id="sandbox-chapter-tag">WAVE OPTICS • HIGH WEIGHTAGE</span>
+              <h3 id="sandbox-title">Young's Double Slit Interference (YDSE)</h3>
+            </div>
+            <div class="chip-group">
+              <button type="button" class="btn btn-sm btn-primary" id="btn-sim-toggle" onclick="toggleSimPlay()">Pause</button>
+              <button type="button" class="btn btn-sm" onclick="resetSandboxDefaults()">Reset</button>
+              <button type="button" class="btn btn-sm" id="btn-toggle-3d" onclick="toggle3DView()">3D Rig View</button>
+            </div>
+          </div>
+
+          <div class="canvas-viewport">
+            <canvas id="sim-canvas"></canvas>
+            <div id="three-container"></div>
+          </div>
+
+          <div class="telemetry-strip" id="sandbox-telemetry">
+            <div class="telemetry-cell">
+              <div class="data-label" id="tel-lbl-1">Fringe Width</div>
+              <div class="telemetry-val" id="tel-val-1">—</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="data-label" id="tel-lbl-2">Slab Shift</div>
+              <div class="telemetry-val" id="tel-val-2">—</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="data-label" id="tel-lbl-3">Angular Width</div>
+              <div class="telemetry-val" id="tel-val-3">—</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="data-label" id="tel-lbl-4">Peak Intensity</div>
+              <div class="telemetry-val" id="tel-val-4">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-well">
+          <div>
+            <span class="data-label">Parameter Controls</span>
+            <p id="sandbox-caption" style="margin-top: 4px; font-size: 0.88rem;">
+              Adjust slit separation, wavelength, screen distance, and dielectric slab thickness.
+            </p>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label class="field-label" for="slider-p1" id="lbl-p1">Slit Separation d (mm)</label>
+              <span class="data-label" id="unit-p1">mm</span>
+            </div>
+            <div class="slider-inputs">
+              <input type="range" id="slider-p1" min="0.1" max="2.0" step="0.05" value="0.5" oninput="syncParamFromSlider(1, this.value)">
+              <input type="number" id="num-p1" class="num-mini" min="0.1" max="2.0" step="0.05" value="0.5" oninput="syncParamFromNumber(1, this.value)">
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label class="field-label" for="slider-p2" id="lbl-p2">Wavelength λ (nm)</label>
+              <span class="data-label" id="unit-p2">nm</span>
+            </div>
+            <div class="slider-inputs">
+              <input type="range" id="slider-p2" min="400" max="700" step="10" value="580" oninput="syncParamFromSlider(2, this.value)">
+              <input type="number" id="num-p2" class="num-mini" min="400" max="700" step="10" value="580" oninput="syncParamFromNumber(2, this.value)">
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label class="field-label" for="slider-p3" id="lbl-p3">Screen Distance D (m)</label>
+              <span class="data-label" id="unit-p3">m</span>
+            </div>
+            <div class="slider-inputs">
+              <input type="range" id="slider-p3" min="0.5" max="3.0" step="0.1" value="1.5" oninput="syncParamFromSlider(3, this.value)">
+              <input type="number" id="num-p3" class="num-mini" min="0.5" max="3.0" step="0.1" value="1.5" oninput="syncParamFromNumber(3, this.value)">
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label class="field-label" for="slider-p4" id="lbl-p4">Slab Thickness t (μm)</label>
+              <span class="data-label" id="unit-p4">μm</span>
+            </div>
+            <div class="slider-inputs">
+              <input type="range" id="slider-p4" min="0" max="12" step="0.5" value="0" oninput="syncParamFromSlider(4, this.value)">
+              <input type="number" id="num-p4" class="num-mini" min="0" max="12" step="0.5" value="0" oninput="syncParamFromNumber(4, this.value)">
+            </div>
+          </div>
+
+          <div class="sim-formula-preview" id="sandbox-equation-box">
+            $$\beta = \frac{\lambda D}{d}, \quad \Delta y = (\mu - 1)t \frac{D}{d}$$
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: H.C. VERMA & N. AWASTHI PRACTICE MODULES -->
+    <section id="practice" class="section-block">
+      <div class="section-head">
+        <div>
+          <h2>H.C. Verma &amp; N. Awasthi Practice Modules</h2>
+          <p class="section-sub">
+            Structured problem drills from <em>Concepts of Physics</em> (Objective I, Objective II, Exercises) and N. Awasthi <em>Physical Chemistry</em> (Levels 1–4) with instant solution verification.
+          </p>
+        </div>
+        <div class="chip-group">
+          <button type="button" class="chip is-active" id="book-btn-hcv" onclick="selectPracticeBook('hcv')">H.C. Verma Physics</button>
+          <button type="button" class="chip" id="book-btn-awasthi" onclick="selectPracticeBook('awasthi')">N. Awasthi Physical Chem</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="chip-group" id="practice-tier-chips"></div>
+        <span class="data-label" id="practice-progress-text">0 Solved in Current View</span>
+      </div>
+
+      <div class="practice-layout">
+        <div class="problem-list" id="practice-problem-list" aria-label="Problem selector list"></div>
+
+        <div class="problem-stage" id="practice-stage">
+          <div class="sim-meta-row">
+            <span class="badge badge-blue" id="prac-badge-tier">Objective I</span>
+            <span class="data-label" id="prac-chapter-ref">Ch 17 • Wave Optics</span>
+          </div>
+          <h3 id="prac-question-title">Loading problem…</h3>
+          <div id="prac-question-body" style="color: var(--on-surface); line-height: 1.65;"></div>
+
+          <div id="prac-options-area" class="option-grid"></div>
+
+          <div id="prac-numeric-area" style="display: none;">
+            <div class="field-group" style="max-width: 260px;">
+              <label class="field-label" for="prac-numeric-input">Enter Numerical Value</label>
+              <input type="number" step="any" id="prac-numeric-input" class="input-box" placeholder="Type answer">
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="checkPracticeAnswer()">Check Answer</button>
+            <button type="button" class="btn btn-sm" onclick="togglePracticeSolution()">Reveal Step-by-Step Solution</button>
+          </div>
+
+          <div id="prac-feedback" class="feedback-msg"></div>
+
+          <div id="prac-solution-box" class="solution-box">
+            <span class="data-label" style="color: var(--primary-bright);">Kota Chalkboard Derivation</span>
+            <div id="prac-solution-text" style="color: var(--on-surface); line-height: 1.65;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: NTA-PATTERN CBT EXAM SIMULATOR -->
+    <section id="cbt-exam" class="section-block">
+      <div class="section-head">
+        <div>
+          <h2>NTA-Pattern JEE CBT Exam Simulator</h2>
+          <p class="section-sub">
+            10-question timed JEE Main &amp; Advanced mixed Physics + Physical Chemistry test with MCQ (+4 / −1) and Numerical Integer Input (+4 / 0), 5-color question palette, and instant solution reveal.
+          </p>
+        </div>
+        <div class="chip-group">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-cbt-timer-toggle" onclick="toggleCbtTimer()">Start / Pause Timer</button>
+          <button type="button" class="btn btn-sm" onclick="submitCbtExam()">Submit &amp; Score Test</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-cbt-reset" onclick="resetCbtExam(this)">Reset Test</button>
+        </div>
+      </div>
+
+      <div class="cbt-shell">
+        <div class="panel" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="cbt-topbar">
+            <div>
+              <span class="data-label" id="cbt-q-subject">PHYSICS • ROTATIONAL DYNAMICS</span>
+              <h3 id="cbt-q-header">Question 1 of 10</h3>
+            </div>
+            <div style="display: flex; align-items: center; gap: var(--space-md);">
+              <span class="badge badge-amber" id="cbt-q-type-badge">Single Correct (+4 / −1)</span>
+              <div class="timer-readout" id="cbt-timer-display" aria-live="polite">25:00</div>
+            </div>
+          </div>
+
+          <div id="cbt-question-text" style="color: var(--on-surface); font-size: 1.03rem; line-height: 1.65; padding: var(--space-sm) 0;"></div>
+
+          <div id="cbt-mcq-area" class="option-grid"></div>
+
+          <div id="cbt-integer-area" style="display: none;">
+            <div class="field-group" style="max-width: 280px;">
+              <label class="field-label" for="cbt-integer-input">Integer / Numerical Response (+4 / 0)</label>
+              <input type="number" step="any" id="cbt-integer-input" class="input-box" placeholder="Enter integer value" oninput="saveCbtIntegerResponse(this.value)">
+            </div>
+          </div>
+
+          <div class="hero-actions" style="padding-top: var(--space-sm); border-top: var(--hairline);">
+            <button type="button" class="btn btn-sm btn-primary" onclick="cbtSaveAndNext()">Save &amp; Next</button>
+            <button type="button" class="btn btn-sm" onclick="cbtMarkForReview()">Mark for Review</button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="cbtClearResponse()">Clear Response</button>
+            <button type="button" class="btn btn-sm" onclick="toggleCbtInstantSolution()">Instant Solution Reveal</button>
+          </div>
+
+          <div id="cbt-instant-sol" class="solution-box">
+            <span class="data-label" style="color: var(--tertiary);">Instant Verification &amp; Solution</span>
+            <div id="cbt-sol-body" style="color: var(--on-surface); line-height: 1.65;"></div>
+          </div>
+
+          <div id="cbt-results-panel" class="solution-box" style="border-color: var(--primary);">
+            <span class="data-label" style="color: var(--primary-bright);">CBT Performance Scorecard</span>
+            <div id="cbt-results-summary" style="color: var(--on-surface);"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div>
+            <span class="data-label">NTA Question Palette</span>
+            <p style="font-size: 0.85rem; margin-top: 4px;">Jump directly to any question. Status updates automatically.</p>
+          </div>
+          <div class="palette-grid" id="cbt-palette-grid"></div>
+          <div class="legend-list">
+            <div><span class="legend-dot" style="background: var(--tertiary);"></span>Answered</div>
+            <div><span class="legend-dot" style="background: var(--warning);"></span>Marked Review</div>
+            <div><span class="legend-dot" style="background: var(--error);"></span>Not Answered</div>
+            <div><span class="legend-dot" style="background: var(--outline);"></span>Not Visited</div>
+          </div>
+          <div class="kpi-tile">
+            <span class="data-label">Live Attempt Telemetry</span>
+            <span class="metric-value" id="cbt-attempt-tally" style="font-size: 1.35rem;">0 / 10 Answered</span>
+            <span class="metric-delta" id="cbt-review-tally">0 Marked for Review</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: SEARCHABLE FORMULA HUB -->
+    <section id="formula-hub" class="section-block">
+      <div class="section-head">
+        <div>
+          <h2>Searchable JEE Formula &amp; Trap Hub</h2>
+          <p class="section-sub">
+            High-yield equations across Physics and Physical Chemistry, complete with variable units, sign conventions, and common JEE Advanced pitfalls. Pin formulas for rapid revision.
+          </p>
+        </div>
+        <span class="data-label" id="formula-count-label">18 Core Equations</span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="chip-group">
+          <button type="button" class="chip is-active" onclick="filterFormulas('all', this)">All Chapters</button>
+          <button type="button" class="chip" onclick="filterFormulas('Electrostatics', this)">Electrostatics</button>
+          <button type="button" class="chip" onclick="filterFormulas('Thermodynamics', this)">Thermodynamics</button>
+          <button type="button" class="chip" onclick="filterFormulas('Rotational Dynamics', this)">Rotation</button>
+          <button type="button" class="chip" onclick="filterFormulas('Electrochemistry', this)">Electrochemistry</button>
+          <button type="button" class="chip" onclick="filterFormulas('Wave Optics', this)">Wave Optics</button>
+          <button type="button" class="chip" onclick="filterFormulas('Chemical Kinetics', this)">Kinetics</button>
+          <button type="button" class="chip" onclick="filterFormulas('pinned', this)">Pinned Only</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="formula-search">Search Equations or Traps</label>
+          <input type="text" id="formula-search" class="input-box" placeholder="e.g. Nernst, moment of inertia, Clausius…" oninput="searchFormulas(this.value)">
+        </div>
+      </div>
+
+      <div id="formula-hub-grid" class="formula-grid"></div>
+    </section>
+
+    <!-- SECTION 6: CEO PROFILE & KOTA MENTORSHIP LINEAGE -->
+    <section id="ceo-profile" class="section-block">
+      <div class="section-head">
+        <div>
+          <h2>Founder &amp; CEO Profile • Urban &amp; Pluto Leadership</h2>
+          <p class="section-sub">
+            Built from inside the JEE preparation journey — uniting Kota's master faculty pedagogy with browser-native scientific visualization.
+          </p>
+        </div>
+        <span class="badge badge-blue">Vibrant Academy Kota Lineage</span>
+      </div>
+
+      <div class="panel ceo-card">
+        <div class="ceo-frame" title="CEO_Picture.jpg — Abdul Muiz, Founder &amp; CEO">
+          <img src="CEO_Picture.jpg" alt="Abdul Muiz — Founder &amp; CEO of UrbanX" width="210" height="220" style="width: 210px; height: 220px; object-fit: cover; border-radius: var(--rounded); border: var(--hairline-strong); display: block;" onerror="handleImgFallback(this)">
+          <!-- Fallback SVG portrait frame if CEO_Picture.jpg is not adjacent -->
+          <svg width="210" height="220" viewBox="0 0 210 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abdul Muiz Founder and CEO Portrait Frame (CEO_Picture.jpg)" style="display: none;">
+            <defs>
+              <linearGradient id="ceoBg" x1="0" y1="0" x2="210" y2="220" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#102a52"/>
+                <stop offset="100%" stop-color="#060911"/>
+              </linearGradient>
+              <linearGradient id="ceoGlow" x1="105" y1="30" x2="105" y2="195" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.05"/>
+              </linearGradient>
+            </defs>
+            <rect width="210" height="220" rx="12" fill="url(#ceoBg)"/>
+            <circle cx="105" cy="96" r="76" fill="url(#ceoGlow)" stroke="#2e4266" stroke-width="1.5"/>
+            <ellipse cx="105" cy="96" rx="88" ry="30" transform="rotate(-18 105 96)" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <circle cx="105" cy="78" r="28" fill="#172136" stroke="#38bdf8" stroke-width="2"/>
+            <path d="M55 178C58 140 78 122 105 122C132 122 152 140 155 178" fill="#172136" stroke="#3b82f6" stroke-width="2"/>
+            <path d="M88 124L105 142L122 124" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+            <text x="105" y="84" text-anchor="middle" fill="#eef4ff" font-family="Instrument Sans, sans-serif" font-weight="700" font-size="22">AM</text>
+            <rect x="24" y="186" width="162" height="22" rx="6" fill="#060911" stroke="#2e4266"/>
+            <text x="105" y="201" text-anchor="middle" fill="#38bdf8" font-family="Geist Mono, monospace" font-size="10" letter-spacing="1.2">ABDUL MUIZ • URBANX</text>
+          </svg>
+          <strong style="color: var(--on-surface); font-size: 1.1rem;">Abdul Muiz</strong>
+          <span class="data-label" style="color: var(--primary-bright);">Founder &amp; CEO, UrbanX (Urban &amp; Pluto)</span>
+          <span style="font-size: 0.82rem; color: var(--on-surface-variant);">Class 11 PCMB • Puducherry, India</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div>
+            <span class="data-label">Student-Founder Story</span>
+            <h3 style="margin-top: 4px; font-size: 1.4rem;">Abdul Muiz — Class 11 PCMB Scholar &amp; EdTech Architect</h3>
+          </div>
+          <p style="color: var(--on-surface); max-width: 68ch;">
+            Based in <strong>Puducherry</strong>, Abdul Muiz is an 11th-grade PCMB student preparing online in the flagship batches of <strong>Vibrant Academy, Kota</strong>. Experiencing firsthand how static PDFs obscure deep physical intuition—from rotational inertia tensors to non-ideal thermodynamics and Nernst equilibrium shifts—he founded <strong>UrbanX</strong> under parent brand <strong>Urban &amp; Pluto</strong> to pair Kota's problem-solving rigor with interactive 2D/3D simulations.
+          </p>
+          <div>
+            <span class="data-label">Studying Online at Vibrant Academy Kota Under:</span>
+            <div class="mentor-pills">
+              <span class="mentor-pill">N. Awasthi Sir (Physical Chemistry)</span>
+              <span class="mentor-pill">NKS Sir (Physics)</span>
+              <span class="mentor-pill">Ninja Sir (Physics)</span>
+              <span class="mentor-pill">MS Chouhan Sir (Organic Chemistry)</span>
+              <span class="mentor-pill">VK Jaiswal Sir (Inorganic Chemistry)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+        <div class="brand-lockup">
+          <div class="logo-frame" style="width: 40px; height: 40px;" title="Web_logo.png — UrbanX Footer Emblem">
+            <img src="Web_logo.png" alt="UrbanX Footer Logo" width="36" height="36" style="width: 100%; height: 100%; object-fit: contain; display: block;" onerror="handleImgFallback(this)">
+            <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UrbanX Footer Logo (Web_logo.png)" style="display: none;">
+              <rect width="64" height="64" rx="12" fill="#060911"/>
+              <ellipse cx="32" cy="32" rx="25" ry="12" transform="rotate(-24 32 32)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/>
+              <circle cx="51" cy="21" r="3.5" fill="#38bdf8"/>
+              <path d="M16 20V35C16 42.18 21.82 47 29 47C36.18 47 41 42.18 41 35V20" stroke="#3b82f6" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M35 20L49 44M49 20L35 44" stroke="#eef4ff" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <strong style="color: var(--on-surface);">UrbanX</strong>
+            <div class="data-label" style="color: var(--primary-bright);">Under Parent Brand Urban &amp; Pluto</div>
+          </div>
+        </div>
+        <p style="font-size: 0.88rem; max-width: 42ch;">
+          Interactive JEE Main &amp; Advanced Physics and Physical Chemistry preparation workspace engineered in Puducherry.
+        </p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: var(--space-xs);">
+        <span class="data-label">Workspace Modules</span>
+        <a class="nav-link" style="min-height: 32px; padding: 0;" href="#simulations">2D/3D Simulation Library</a>
+        <a class="nav-link" style="min-height: 32px; padding: 0;" href="#sandbox">HTML5 &amp; Three.js Sandbox</a>
+        <a class="nav-link" style="min-height: 32px; padding: 0;" href="#practice">H.C. Verma &amp; N. Awasthi Drills</a>
+        <a class="nav-link" style="min-height: 32px; padding: 0;" href="#cbt-exam">NTA CBT Exam Simulator</a>
+        <a class="nav-link" style="min-height: 32px; padding: 0;" href="#formula-hub">Searchable Formula Hub</a>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+        <span class="data-label">Official Contact • Founder &amp; CEO</span>
+        <p style="font-size: 0.9rem; color: var(--on-surface);">
+          Abdul Muiz • Puducherry, India
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+          <a href="mailto:muizabdu@gmail.com" class="btn btn-sm btn-primary">
+            <i data-lucide="mail" aria-hidden="true"></i>
+            muizabdu@gmail.com
+          </a>
+          <button type="button" class="btn btn-sm" onclick="copyOfficialEmail()">Copy Email</button>
+        </div>
+        <div class="inline-toast" id="footer-copy-toast" aria-live="polite"></div>
+        <span style="font-size: 0.78rem; color: var(--on-surface-variant);">
+          Curriculum references grounded in H.C. Verma (Concepts of Physics), N. Awasthi (Physical Chemistry 18th Ed.), Vibrant Academy Kota, and NTA JEE patterns.
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // 1. DATA STORES (All strings use backtick template literals; double-escaped LaTeX)
+    // =========================================================================
+
+    const SIMULATIONS = [
+      {
+        id: `sim-es-1`,
+        chapter: `Electrostatics`,
+        subject: `Physics`,
+        weightage: `High Weightage`,
+        engine: `2D Canvas + 3D`,
+        mode: `electro`,
+        presets: [10, -10, 8, 2],
+        title: `Electric Dipole Field & Equipotential Map`,
+        desc: `Trace vector field lines and equipotential surfaces for two point charges with a movable field probe.`,
+        formula: `$$\\vec{E} = \\frac{1}{4\\pi\\epsilon_0} \\sum \\frac{q_i}{r_i^2} \\hat{r}_i$$`
+      },
+      {
+        id: `sim-es-2`,
+        chapter: `Electrostatics`,
+        subject: `Physics`,
+        weightage: `High Weightage`,
+        engine: `2D Canvas`,
+        mode: `electro`,
+        presets: [14, 14, 6, 0],
+        title: `Parallel Plate Capacitor (Const-V vs Const-Q)`,
+        desc: `Explore electrostatic energy storage and field uniformity between opposing charge distributions.`,
+        formula: `$$U = \\frac{1}{2}CV^2 = \\frac{Q^2}{2C}, \\quad E = \\frac{\\sigma}{\\epsilon_0}$$`
+      },
+      {
+        id: `sim-es-3`,
+        chapter: `Electrostatics`,
+        subject: `Physics`,
+        weightage: `High Weightage`,
+        engine: `2D Canvas`,
+        mode: `electro`,
+        presets: [12, -4, 10, 4],
+        title: `Charged Disc Axis & Twin Infinite Sheets`,
+        desc: `Verify superposition of parallel infinite sheets and axial decay along a uniformly charged disc.`,
+        formula: `$$E = \\frac{\\sigma}{2\\epsilon_0}\\left(1 - \\frac{x}{\\sqrt{x^2 + R^2}}\\right)$$`
+      },
+      {
+        id: `sim-th-1`,
+        chapter: `Thermodynamics`,
+        subject: `Physics & Chem`,
+        weightage: `High Weightage`,
+        engine: `2D Canvas + 3D`,
+        mode: `pv`,
+        presets: [650, 300, 3.0, 1.4],
+        title: `Carnot Cycle & PV Work Loop Engine`,
+        desc: `Animate isothermal and adiabatic strokes on a live P–V diagram while tracking net work and Carnot efficiency.`,
+        formula: `$$\\eta = 1 - \\frac{T_C}{T_H}, \\quad W = \\oint P\\,dV$$`
+      },
+      {
+        id: `sim-th-2`,
+        chapter: `Thermodynamics`,
+        subject: `Physical Chem`,
+        weightage: `High Weightage`,
+        engine: `2D Canvas`,
+        mode: `pv`,
+        presets: [800, 320, 4.0, 1.67],
+        title: `Monoatomic vs Polyatomic Adiabatic Expansion`,
+        desc: `Compare steepness of adiabatic curves across degrees of freedom (γ = 5/3, 7/5, 4/3).`,
+        formula: `$$PV^{\\gamma} = \\text{const}, \\quad \\Delta U = nC_{v,m}\\Delta T$$`
+      },
+      {
+        id: `sim-th-3`,
+        chapter: `Thermodynamics`,
+        subject: `Physical Chem`,
+        weightage: `Core Weightage`,
+        engine: `2D Canvas`,
+        mode: `pv`,
+        presets: [500, 250, 2.2, 1.33],
+        title: `First Law Energy Partition & Molar Heat`,
+        desc: `Inspect Q, W, and ΔU partition across reversible strokes with live thermal reservoir transfer.`,
+        formula: `$$\\Delta U = q + w \\text{ (IUPAC)}, \\quad C_p - C_v = R$$`
+      },
+      {
+        id: `sim-rot-1`,
+        chapter: `Rotational Dynamics`,
+        subject: `Physics`,
+        weightage: `High Weightage`,
+        engine: `2D Canvas + 3D`,
+        mode: `rot`,
+        presets: [30, 4, 0.5, 0.15],
+        title: `Pulley-Wheel Incline Dynamics (HCV Ch 10)`,
+        desc: `Simulate a massive wheel of inertia I = kMR² unwinding a cord attached to a sliding incline block.`,
+        formula: `$$a = \\frac{Mg(\\sin\\theta - \\mu\\cos\\theta)}{M + I/R^2}$$`
+      },
+      {
+        id: `sim-rot-2`,
+        chapter: `Rotational Dynamics`,
+        subject: `Physics`,
+        weightage: `High Weightage`,
+        engine: `3D WebGL`,
+        mode: `rot`,
+        presets: [38, 6, 1.0, 0.05],
+        title: `Ring vs Disc vs Solid Sphere Acceleration Race`,
+        desc: `Test how shape factor k = I/MR² governs rotational inertia and translational acceleration.`,
+        formula: `$$\\tau = I\\alpha, \\quad K_{\\text{total}} = \\frac{1}{2}Mv^2\\left(1 + \\frac{I}{MR^2}\\right)$$`
+      },
+      {
+        id: `sim-rot-3`,
+        chapter: `Rotational Dynamics`,
+        subject: `Physics`,
+        weightage: `High Weightage`,
+        engine: `2D Canvas`,
+        mode: `rot`,
+        presets: [22, 5, 0.4, 0.25],
+        title: `Angular Momentum & Torque Impulse Bench`,
+        desc: `Observe live angular velocity buildup and tension coupling under changing incline friction.`,
+        formula: `$$\\vec{L} = \\vec{r} \\times \\vec{p} = I\\vec{\\omega}$$`
+      },
+      {
+        id: `sim-ec-1`,
+        chapter: `Electrochemistry`,
+        subject: `Physical Chem`,
+        weightage: `High Weightage`,
+        engine: `2D Canvas + 3D`,
+        mode: `echem`,
+        presets: [0.1, 1.0, 298, 1.10],
+        title: `Daniell & Concentration Cell Nernst Simulator`,
+        desc: `Adjust anode/cathode ion molarities and temperature to watch E_cell and ΔG shift live.`,
+        formula: `$$E_{\\text{cell}} = E^\\circ_{\\text{cell}} - \\frac{RT}{nF}\\ln Q$$`
+      },
+      {
+        id: `sim-ec-2`,
+        chapter: `Electrochemistry`,
+        subject: `Physical Chem`,
+        weightage: `Core Weightage`,
+        engine: `2D Canvas`,
+        mode: `echem`,
+        presets: [0.01, 0.5, 310, 1.10],
+        title: `Non-Standard EMF & Spontaneous Reversal`,
+        desc: `Drive Q above K_eq or shift concentrations across 3 decades to inspect salt-bridge ion flux.`,
+        formula: `$$\\Delta G = -nFE_{\\text{cell}}, \\quad \\log K_c = \\frac{nE^\\circ}{0.0591}$$`
+      },
+      {
+        id: `sim-ec-3`,
+        chapter: `Electrochemistry`,
+        subject: `Physical Chem`,
+        weightage: `Core Weightage`,
+        engine: `2D Canvas`,
+        mode: `echem`,
+        presets: [1.0, 0.01, 298, 0.00],
+        title: `Pure Concentration Cell (E° = 0 V)`,
+        desc: `Observe spontaneous current solely from concentration gradient when both electrodes share the same metal.`,
+        formula: `$$E_{\\text{cell}} = \\frac{0.0591}{n}\\log\\frac{C_2}{C_1}$$`
+      },
+      {
+        id: `sim-wo-1`,
+        chapter: `Wave Optics`,
+        subject: `Physics`,
+        weightage: `High Weightage`,
+        engine: `2D Canvas + 3D`,
+        mode: `ydse`,
+        presets: [0.5, 580, 1.5, 0],
+        title: `Young's Double Slit Interference (YDSE)`,
+        desc: `Visualize coherent circular wavefronts, true-color spectral fringes, and intensity distribution I(y).`,
+        formula: `$$\\beta = \\frac{\\lambda D}{d}, \\quad I = 4I_0\\cos^2\\left(\\frac{\\pi d y}{\\lambda D}\\right)$$`
+      },
+      {
+        id: `sim-wo-2`,
+        chapter: `Wave Optics`,
+        subject: `Physics`,
+        weightage: `High Weightage`,
+        engine: `2D Canvas`,
+        mode: `ydse`,
+        presets: [0.4, 520, 2.0, 4.0],
+        title: `Optical Path & Dielectric Slab Fringe Shift`,
+        desc: `Insert a thin glass plate (μ = 1.5) in front of the upper slit and measure the upward central maxima shift.`,
+        formula: `$$\\Delta y = (\\mu - 1)t\\frac{D}{d}$$`
+      },
+      {
+        id: `sim-wo-3`,
+        chapter: `Wave Optics`,
+        subject: `Physics`,
+        weightage: `Core Weightage`,
+        engine: `2D Canvas`,
+        mode: `ydse`,
+        presets: [0.25, 650, 2.5, 1.5],
+        title: `Bichromatic Red-vs-Violet Fringe Spacing`,
+        desc: `Compare wider red fringe separation against tight violet fringes across screen distance D.`,
+        formula: `$$n_1\\lambda_1 = n_2\\lambda_2 \\implies \\theta = \\frac{\\lambda}{d}$$`
+      },
+      {
+        id: `sim-ck-1`,
+        chapter: `Chemical Kinetics`,
+        subject: `Physical Chem`,
+        weightage: `High Weightage`,
+        engine: `2D Canvas + 3D`,
+        mode: `kinetics`,
+        presets: [0.25, 1.0, 1, 320],
+        title: `Zero, First & Second Order Rate Decay Lab`,
+        desc: `Watch reactant concentration [A](t) decay alongside animated molecular collisions in the reactor.`,
+        formula: `$$[A]_t = [A]_0 e^{-kt}, \\quad t_{1/2} = \\frac{\\ln 2}{k}$$`
+      },
+      {
+        id: `sim-ck-2`,
+        chapter: `Chemical Kinetics`,
+        subject: `Physical Chem`,
+        weightage: `Core Weightage`,
+        engine: `2D Canvas`,
+        mode: `kinetics`,
+        presets: [0.40, 1.2, 2, 350],
+        title: `Second-Order Concentration-Dependent Half-Life`,
+        desc: `Verify that second-order half-life doubles after each successive 50% depletion.`,
+        formula: `$$\\frac{1}{[A]_t} - \\frac{1}{[A]_0} = kt, \\quad t_{1/2} = \\frac{1}{k[A]_0}$$`
+      },
+      {
+        id: `sim-ck-3`,
+        chapter: `Chemical Kinetics`,
+        subject: `Physical Chem`,
+        weightage: `High Weightage`,
+        engine: `2D Canvas`,
+        mode: `kinetics`,
+        presets: [0.15, 0.8, 0, 300],
+        title: `Zero-Order Linear Depletion & Arrhenius Boost`,
+        desc: `Explore constant-rate catalytic decay and thermal rate constant acceleration via Arrhenius scaling.`,
+        formula: `$$[A]_t = [A]_0 - kt, \\quad k = A e^{-E_a / RT}$$`
+      }
+    ];
+
+    const PRACTICE_BANK = {
+      hcv: [
+        {
+          id: `hcv-1`,
+          tier: `Objective I`,
+          chapter: `Ch 17 • Wave Optics`,
+          title: `YDSE Fringe Separation Calculation (Example 17.2)`,
+          type: `mcq`,
+          body: `In a Young's double slit experiment, the separation between the slits is $d = 0.10\\text{ mm}$, the wavelength of light used is $\\lambda = 600\\text{ nm}$, and the interference pattern is observed on a screen $D = 1.0\\text{ m}$ away. Find the separation between successive bright fringes.`,
+          options: [`0.60 mm`, `6.0 mm`, `3.0 mm`, `1.2 mm`],
+          answer: 1,
+          solution: `Using the fringe width formula $\\beta = \\frac{\\lambda D}{d}$:
+$$\\beta = \\frac{(1.0\\text{ m})(600 \\times 10^{-9}\\text{ m})}{0.10 \\times 10^{-3}\\text{ m}} = 6.0 \\times 10^{-3}\\text{ m} = 6.0\\text{ mm}$$`
+        },
+        {
+          id: `hcv-2`,
+          tier: `Objective I`,
+          chapter: `Ch 12 • Simple Harmonic Motion`,
+          title: `Loaded Spring Block Inelastic Drop (Ex 27)`,
+          type: `mcq`,
+          body: `A $1\\text{ kg}$ block executes SHM of amplitude $0.1\\text{ m}$ on a smooth horizontal surface under a spring of constant $k = 100\\text{ N m}^{-1}$. A $3\\text{ kg}$ block is gently placed on it at the mean position. What is the new amplitude of oscillation?`,
+          options: [`10 cm`, `5 cm`, `2.5 cm`, `7.5 cm`],
+          answer: 1,
+          solution: `At the mean position, momentum is conserved: $m_1 v_1 = (m_1 + m_2) v_2 \\implies v_2 = \\frac{1}{4} v_1$.
+Since $v_{\\max} = \\omega A$ and $\\omega_{\\text{new}} = \\sqrt{\\frac{k}{4m_1}} = \\frac{\\omega}{2}$:
+$$\\omega_{\\text{new}} A_{\\text{new}} = \\frac{1}{4}\\omega A \\implies A_{\\text{new}} = \\frac{A}{2} = 5\\text{ cm}$$`
+        },
+        {
+          id: `hcv-3`,
+          tier: `Objective II`,
+          chapter: `Ch 5 • Newton's Laws of Motion`,
+          title: `Movable Pulley Constraint & Block Displacement (W-Ex 6)`,
+          type: `mcq`,
+          body: `A block A of mass $m$ is tied to a fixed point C on a horizontal table through a string passing round a massless smooth pulley B. If the experimenter displaces pulley B horizontally by a distance $x$, what is the displacement of block A and the relation between their accelerations?`,
+          options: [
+            `Block moves x/2; a_block = a_pulley / 2`,
+            `Block moves 2x; a_block = 2 a_pulley`,
+            `Block moves x; a_block = a_pulley`,
+            `Block moves 4x; a_block = 4 a_pulley`
+          ],
+          answer: 1,
+          solution: `Since one end of the string is fixed at C and the pulley B moves by $x$, both upper and lower segments of the string lengthen/shorten by $x$. Hence the total string pulled across to block A is $2x$, giving $x_A = 2x$ and $a_A = 2a_B$.`
+        },
+        {
+          id: `hcv-4`,
+          tier: `Objective II`,
+          chapter: `Ch 10 • Rotational Mechanics`,
+          title: `Rotating Kid & Tangential Ball Catch (Ex 56)`,
+          type: `mcq`,
+          body: `A kid of mass $M$ stands at the rim of a stationary circular platform of radius $R$ and moment of inertia $I$. A friend throws a ball of mass $m$ horizontally along the tangent to the edge with speed $v$, and the kid catches it. Find the final angular speed $\\omega$ of the system.`,
+          options: [
+            `$\\frac{mvR}{I + MR^2}$`,
+            `$\\frac{mvR}{I + (M + m)R^2}$`,
+            `$\\frac{mv}{I + (M + m)R}$`,
+            `$\\frac{MvR}{I + mR^2}$`
+          ],
+          answer: 1,
+          solution: `No external torque acts about the vertical axle. Initial angular momentum is $L_i = mvR$. Final moment of inertia is $I_{\\text{total}} = I + MR^2 + mR^2$. By conservation of angular momentum:
+$$\\omega = \\frac{mvR}{I + (M + m)R^2}$$`
+        },
+        {
+          id: `hcv-5`,
+          tier: `Exercises`,
+          chapter: `Ch 10 • Rotational Mechanics`,
+          title: `Coupled Shaft Flywheel Coupling (Ex 55)`,
+          type: `numeric`,
+          body: `A wheel of moment of inertia $0.10\\text{ kg m}^2$ rotates about a shaft at $160\\text{ rev/min}$. A second wheel rotating at $300\\text{ rev/min}$ is coupled to the same shaft so that both finally rotate at $200\\text{ rev/min}$. Find the moment of inertia of the second wheel (in $\\text{kg m}^2$, enter value multiplied by 100, e.g. 0.04 as 4).`,
+          answer: 4,
+          tolerance: 0.2,
+          solution: `By conservation of angular momentum about the shaft axis:
+$$I_1\\omega_1 + I_2\\omega_2 = (I_1 + I_2)\\omega_f$$
+$$0.10(160) + I_2(300) = (0.10 + I_2)(200)$$
+$$16 + 300I_2 = 20 + 200I_2 \\implies 100I_2 = 4 \\implies I_2 = 0.04\\text{ kg m}^2$$
+Multiplied by 100, the integer value is 4.`
+        },
+        {
+          id: `hcv-6`,
+          tier: `Exercises`,
+          chapter: `Ch 16 • Sound & Doppler Effect`,
+          title: `Doppler Shift in Head-On Trains (Ex 73)`,
+          type: `numeric`,
+          body: `Two trains travel towards each other each at a speed of $90\\text{ km h}^{-1}$ ($25\\text{ m s}^{-1}$). One train sounds a whistle at $500\\text{ Hz}$. Take speed of sound in air as $350\\text{ m s}^{-1}$. Find the apparent frequency heard in the other train (in Hz, nearest integer).`,
+          answer: 577,
+          tolerance: 1,
+          solution: `Converting speeds: $v_s = v_o = 90 \\times \\frac{5}{18} = 25\\text{ m s}^{-1}$.
+Since source and observer approach each other:
+$$f' = f \\frac{v + v_o}{v - v_s} = 500 \\times \\frac{350 + 25}{350 - 25} = 500 \\times \\frac{375}{325} = 576.92\\text{ Hz} \\approx 577\\text{ Hz}$$`
+        },
+        {
+          id: `hcv-7`,
+          tier: `Exercises`,
+          chapter: `Ch 7 • Circular Motion`,
+          title: `Banked Track Speed Angle (W-Ex 2)`,
+          type: `mcq`,
+          body: `A road curve of radius $600\\text{ m}$ is banked for cars travelling at $180\\text{ km/h}$ ($50\\text{ m/s}$). Taking $g = 10\\text{ m/s}^2$, what is $\\tan\\theta$ for the ideal banking angle?`,
+          options: [`0.250`, `0.417`, `0.500`, `0.625`],
+          answer: 1,
+          solution: `For frictionless ideal banking:
+$$\\tan\\theta = \\frac{v^2}{rg} = \\frac{50^2}{600 \\times 10} = \\frac{2500}{6000} = 0.4167 \\approx 0.417$$`
+        },
+        {
+          id: `hcv-8`,
+          tier: `Objective I`,
+          chapter: `Ch 18 • Geometrical Optics`,
+          title: `Concave Mirror Magnification (Ex 18.9)`,
+          type: `mcq`,
+          body: `An object of height $2.5\\text{ cm}$ is placed at $u = -1.5f$ in front of a concave mirror of focal length $F = -f$. Find the image position and length.`,
+          options: [
+            `v = -3f, inverted, length 5.0 cm`,
+            `v = +3f, erect, length 5.0 cm`,
+            `v = -1.5f, inverted, length 2.5 cm`,
+            `v = -2f, inverted, length 3.75 cm`
+          ],
+          answer: 0,
+          solution: `Using the mirror formula $\\frac{1}{u} + \\frac{1}{v} = \\frac{1}{F}$:
+$$\\frac{1}{-1.5f} + \\frac{1}{v} = \\frac{1}{-f} \\implies \\frac{1}{v} = -\\frac{1}{3f} \\implies v = -3f$$
+Magnification $m = -\\frac{v}{u} = -\\frac{-3f}{-1.5f} = -2$, so $h_2 = -2(2.5) = -5.0\\text{ cm}$ (inverted).`
+        }
+      ],
+      awasthi: [
+        {
+          id: `na-1`,
+          tier: `Level 1`,
+          chapter: `Mole Concept • Q146`,
+          title: `Sodium Ion Molarity in Mixed Electrolytes`,
+          type: `mcq`,
+          body: `$10\\text{ mL}$ of $0.1\\text{ M Na}_2\\text{SO}_4$ is mixed with $10\\text{ mL}$ of $0.2\\text{ M NaCl}$ solution. Assuming additive volumes ($V_{\\text{total}} = 20\\text{ mL}$), what is the final molarity of $\\text{Na}^+$ ions?`,
+          options: [`0.15 M`, `0.20 M`, `0.30 M`, `0.40 M`],
+          answer: 1,
+          solution: `Millimoles of $\\text{Na}^+$ from $\\text{Na}_2\\text{SO}_4$ $= 2 \\times 10 \\times 0.1 = 2\\text{ mmol}$.
+Millimoles of $\\text{Na}^+$ from $\\text{NaCl}$ $= 1 \\times 10 \\times 0.2 = 2\\text{ mmol}$.
+Total $\\text{Na}^+ = 4\\text{ mmol}$ in $20\\text{ mL} \\implies [\\text{Na}^+] = \\frac{4}{20} = 0.20\\text{ M}$.`
+        },
+        {
+          id: `na-2`,
+          tier: `Level 1`,
+          chapter: `Mole Concept • Q147`,
+          title: `Mass of Anhydrous HCl from Density & % Weight`,
+          type: `mcq`,
+          body: `Calculate the mass of anhydrous $\\text{HCl}$ in $10\\text{ mL}$ of concentrated $\\text{HCl}$ having density $1.2\\text{ g/mL}$ and $37\\%$ $\\text{HCl}$ by weight.`,
+          options: [`4.44 g`, `4.44 mg`, `3.70 g`, `12.0 g`],
+          answer: 0,
+          solution: `Total mass of solution $= 10\\text{ mL} \\times 1.2\\text{ g/mL} = 12.0\\text{ g}$.
+Mass of pure $\\text{HCl} = 12.0 \\times \\frac{37}{100} = 4.44\\text{ g}$.`
+        },
+        {
+          id: `na-3`,
+          tier: `Level 2`,
+          chapter: `Thermodynamics • Q46`,
+          title: `Irreversible Adiabatic Gas Temperature Drop`,
+          type: `mcq`,
+          body: `An ideal diatomic gas ($C_{v,m} = \\frac{5}{2}R$) expands adiabatically and irreversibly from $300\\text{ K}$ and $5\\text{ atm}$ against a constant external pressure $P_{\\text{ext}} = 2\\text{ atm}$ until its final pressure becomes $2\\text{ atm}$. Find the final temperature $T_2$.`,
+          options: [`210.0 K`, `248.5 K`, `265.2 K`, `180.0 K`],
+          answer: 1,
+          solution: `For an adiabatic process, $q = 0 \\implies \\Delta U = w$:
+$$n C_{v,m}(T_2 - T_1) = -P_{\\text{ext}}\\left(\\frac{nRT_2}{P_2} - \\frac{nRT_1}{P_1}\\right)$$
+$$\\frac{5}{2}(T_2 - 300) = 2\\left(\\frac{300}{5} - \\frac{T_2}{2}\\right) = 120 - T_2$$
+$$3.5 T_2 = 870 \\implies T_2 = 248.57\\text{ K} \\approx 248.5\\text{ K}$$`
+        },
+        {
+          id: `na-4`,
+          tier: `Level 2`,
+          chapter: `Ionic Equilibrium • Q8`,
+          title: `Triprotic Weak Acid Conjugate Ratio pX`,
+          type: `numeric`,
+          body: `$\\text{H}_3\\text{A}$ is a weak triprotic acid with $K_{a1} = 10^{-5}$, $K_{a2} = 10^{-9}$, $K_{a3} = 10^{-13}$. In a $0.1\\text{ M}$ aqueous $\\text{H}_3\\text{A}$ solution, define $X = \\frac{[\\text{A}^{3-}]}{[\\text{HA}^{2-}]}$ and $pX = -\\log X$. Find the integer value of $pX$.`,
+          answer: 10,
+          tolerance: 0.2,
+          solution: `From the first dissociation: $[\\text{H}^+] \\approx \\sqrt{K_{a1} C} = \\sqrt{10^{-5} \\times 0.1} = 10^{-3}\\text{ M}$, so $\\text{pH} = 3$.
+From the third dissociation equilibrium:
+$$K_{a3} = \\frac{[\\text{H}^+][\\text{A}^{3-}]}{[\\text{HA}^{2-}]} \\implies X = \\frac{[\\text{A}^{3-}]}{[\\text{HA}^{2-}]} = \\frac{K_{a3}}{[\\text{H}^+]} = \\frac{10^{-13}}{10^{-3}} = 10^{-10}$$
+Thus $pX = -\\log(10^{-10}) = 10$.`
+        },
+        {
+          id: `na-5`,
+          tier: `Level 3`,
+          chapter: `Chemical Kinetics • Q52`,
+          title: `First-Order 99% to 99.9% Completion Time`,
+          type: `numeric`,
+          body: `A first-order reaction is $99\\%$ complete in $32\\text{ min}$. How many minutes does it take for the reaction to become $99.9\\%$ complete?`,
+          answer: 48,
+          tolerance: 0.5,
+          solution: `For a first-order reaction:
+$t_{99\\%} = \\frac{2.303}{k}\\log\\frac{100}{1} = 2 \\times \\frac{2.303}{k} = 32\\text{ min} \\implies \\frac{2.303}{k} = 16\\text{ min}$.
+Now for $99.9\\%$ completion ($0.1\\%$ remaining):
+$$t_{99.9\\%} = \\frac{2.303}{k}\\log\\frac{100}{0.1} = 16 \\times 3 = 48\\text{ min}$$`
+        },
+        {
+          id: `na-6`,
+          tier: `Level 3`,
+          chapter: `Gaseous State • Q25`,
+          title: `Real Gas Compressibility Factor at V_m = 11b`,
+          type: `mcq`,
+          body: `For a real gas obeying the van der Waals equation in the high-pressure regime where attraction parameter $a$ is negligible and molar volume $V_m = 11b$, what is the compressibility factor $Z$? (N. Awasthi Q25).`,
+          options: [`1.20`, `1.10`, `0.91`, `1.00`],
+          answer: 1,
+          solution: `When repulsive excluded volume dominates ($a \\approx 0$):
+$$P(V_m - b) = RT \\implies Z = \\frac{PV_m}{RT} = \\frac{V_m}{V_m - b} = \\frac{11b}{11b - b} = \\frac{11}{10} = 1.10$$`
+        },
+        {
+          id: `na-7`,
+          tier: `Level 4`,
+          chapter: `Electrochemistry • Q92`,
+          title: `Tellurium Electrode Potential Shift at pH 12`,
+          type: `mcq`,
+          body: `For $\\text{TeO}_3^{2-}(aq, 1\\text{ M}) + 3\\text{H}_2\\text{O}(l) + 4e^- \\rightarrow \\text{Te}(s) + 6\\text{OH}^-(aq)$, the standard potential is $E^\\circ = -0.57\\text{ V}$. What is the electrode potential at $\\text{pH} = 12.0$ (take $\\frac{2.303RT}{F} = 0.059\\text{ V}$)?`,
+          options: [`-0.39 V`, `-0.57 V`, `-0.17 V`, `+0.21 V`],
+          answer: 0,
+          solution: `At $\\text{pH} = 12$, $\\text{pOH} = 2 \\implies [\\text{OH}^-] = 10^{-2}\\text{ M}$.
+Applying the Nernst equation with $n = 4$:
+$$E = E^\\circ - \\frac{0.059}{4}\\log([\\text{OH}^-]^6) = -0.57 - \\frac{0.059}{4}(-12) = -0.57 + 0.177 = -0.393\\text{ V} \\approx -0.39\\text{ V}$$`
+        },
+        {
+          id: `na-8`,
+          tier: `Level 4`,
+          chapter: `Solutions • Q87`,
+          title: `Freezing Point Depression of Weak Acid HX`,
+          type: `mcq`,
+          body: `In a $0.2\\text{ molal}$ aqueous solution of a weak acid $\\text{HX}$, the degree of dissociation $\\alpha = 0.25$. Given $K_f = 1.86\\text{ K kg mol}^{-1}$, the freezing point of the solution is nearest to:`,
+          options: [`-0.26 °C`, `-0.465 °C`, `-0.372 °C`, `+0.465 °C`],
+          answer: 1,
+          solution: `Van 't Hoff factor for $\\text{HX} \\rightleftharpoons \\text{H}^+ + \\text{X}^-$ ($n = 2$):
+$$i = 1 + (n - 1)\\alpha = 1 + 0.25 = 1.25$$
+$$\\Delta T_f = i K_f m = 1.25 \\times 1.86 \\times 0.2 = 0.465\\text{ K}$$
+Hence freezing point $= 0 - 0.465 = -0.465^\\circ\\text{C}$.`
+        }
+      ]
+    };
+
+    const CBT_QUESTIONS = [
+      {
+        id: 1,
+        subject: `PHYSICS • ELECTROSTATICS`,
+        type: `mcq`,
+        text: `Two infinite plane parallel sheets separated by distance $d$ carry uniform surface charge densities $+\\sigma$ and $+\\sigma$ respectively. What is the magnitude of the net electric field at a point strictly between the two sheets, and at a point to the left of both sheets?`,
+        options: [
+          `0 between sheets; σ/ε₀ to the left`,
+          `σ/ε₀ between sheets; 0 to the left`,
+          `σ/(2ε₀) everywhere`,
+          `2σ/ε₀ between sheets; σ/ε₀ to the left`
+        ],
+        answer: 0,
+        solution: `Each infinite sheet produces $E = \\frac{\\sigma}{2\\epsilon_0}$ away from itself. Between two identical $+\\sigma$ sheets, the two fields point in opposite directions and cancel ($E_{\\text{between}} = 0$). To the left of both sheets, both fields point in the $-\\hat{i}$ direction: $\\vec{E}_1 = -\\frac{\\sigma}{2\\epsilon_0}\\hat{i} - \\frac{\\sigma}{2\\epsilon_0}\\hat{i} = -\\frac{\\sigma}{\\epsilon_0}\\hat{i}$.`
+      },
+      {
+        id: 2,
+        subject: `PHYSICS • WAVE OPTICS (YDSE)`,
+        type: `integer`,
+        text: `In a YDSE setup, slit separation $d = 0.20\\text{ mm}$, screen distance $D = 1.5\\text{ m}$, and monochromatic wavelength $\\lambda = 600\\text{ nm}$. Calculate the distance (in mm) from the central bright fringe to the 4th bright fringe.`,
+        answer: 18,
+        solution: `Fringe width $\\beta = \\frac{\\lambda D}{d} = \\frac{600 \\times 10^{-9} \\times 1.5}{0.20 \\times 10^{-3}} = 4.5\\text{ mm}$.
+Position of the 4th bright fringe: $y_4 = 4\\beta = 4 \\times 4.5 = 18\\text{ mm}$.`
+      },
+      {
+        id: 3,
+        subject: `PHYSICAL CHEM • THERMODYNAMICS`,
+        type: `mcq`,
+        text: `1 mole of ideal gas A ($C_{v,m} = 3R$) and 2 moles of ideal gas B ($C_{v,m} = \\frac{3}{2}R$) are mixed in a container and expanded reversibly and adiabatically from $1\\text{ L}$ to $4\\text{ L}$ starting at $320\\text{ K}$. Find $\\Delta U$ for the process (N. Awasthi Q5).`,
+        options: [`-240 R`, `+240 R`, `-480 R`, `-960 R`],
+        answer: 3,
+        solution: `Effective $C_{v,\\text{mix}} = \\frac{1(3R) + 2(1.5R)}{1 + 2} = 2R$, so $\\gamma_{\\text{mix}} = \\frac{C_p}{C_v} = \\frac{3R}{2R} = 1.5$.
+Using $T_1 V_1^{\\gamma-1} = T_2 V_2^{\\gamma-1}$: $320(1)^{0.5} = T_2(4)^{0.5} \\implies T_2 = 160\\text{ K}$.
+Total $\\Delta U = n_{\\text{total}} C_{v,\\text{mix}}(T_2 - T_1) = 3(2R)(160 - 320) = -960R$.`
+      },
+      {
+        id: 4,
+        subject: `PHYSICS • ROTATIONAL DYNAMICS`,
+        type: `integer`,
+        text: `A uniform rod of mass $m$ and length $L$ lies on a smooth horizontal table. A particle moving on the table strikes the rod perpendicularly at one end and stops completely. If the collision is perfectly elastic, what must be the ratio of the rod's mass $M$ to the particle's mass $m$ (i.e. $M/m$)? (HC Verma Ch 10 Q60).`,
+        answer: 4,
+        solution: `Linear momentum: $mv = Mv_{\\text{cm}} \\implies v_{\\text{cm}} = \\frac{mv}{M}$.
+Angular momentum about CM: $mv\\frac{L}{2} = \\frac{ML^2}{12}\\omega \\implies \\omega = \\frac{6mv}{ML}$.
+Kinetic energy after collision: $K_f = \\frac{1}{2}Mv_{\\text{cm}}^2 + \\frac{1}{2}I\\omega^2 = \\frac{1}{2}\\frac{m^2v^2}{M} + \\frac{3}{2}\\frac{m^2v^2}{M} = 2\\frac{m^2v^2}{M}$.
+For elastic collision, $K_f = \\frac{1}{2}mv^2 \\implies \\frac{M}{m} = 4$.`
+      },
+      {
+        id: 5,
+        subject: `PHYSICAL CHEM • CHEMICAL KINETICS`,
+        type: `integer`,
+        text: `A first-order reaction has rate constant $k = 2.303 \\times 10^{-2}\\text{ s}^{-1}$. How many seconds are required for the reactant concentration to drop to $10\\%$ of its initial value (N. Awasthi)?`,
+        answer: 100,
+        solution: `Using the first-order integrated rate equation:
+$$t = \\frac{2.303}{k}\\log\\left(\\frac{[A]_0}{0.10[A]_0}\\right) = \\frac{2.303}{2.303 \\times 10^{-2}} \\times \\log(10) = 100\\text{ s}$$`
+      },
+      {
+        id: 6,
+        subject: `PHYSICAL CHEM • ELECTROCHEMISTRY`,
+        type: `mcq`,
+        text: `Consider the concentration cell $\\text{Co} | \\text{Co}^{2+}(C_2) || \\text{Co}^{2+}(C_1) | \\text{Co}$ (N. Awasthi Q93). For this cell, $\\Delta G$ is negative if:`,
+        options: [`C₂ > C₁`, `C₁ > C₂`, `C₁ = C₂`, `Independent of C₁ and C₂`],
+        answer: 1,
+        solution: `For a concentration cell, $E^\\circ = 0$ and $E_{\\text{cell}} = \\frac{0.0591}{2}\\log\\left(\\frac{C_1}{C_2}\\right)$ where $C_2$ is the anode compartment and $C_1$ is the cathode compartment. For $\\Delta G = -nFE_{\\text{cell}} < 0$, we need $E_{\\text{cell}} > 0 \\implies C_1 > C_2$.`
+      },
+      {
+        id: 7,
+        subject: `PHYSICS • ELECTROSTATICS`,
+        type: `mcq`,
+        text: `Two vectors of equal magnitude $5\\text{ units}$ have an angle $60^\\circ$ between them (HC Verma Ex 2.2). What is the magnitude of the difference vector $|\\vec{A} - \\vec{B}|$?`,
+        options: [`5√3 units`, `5 units`, `10 units`, `2.5 units`],
+        answer: 1,
+        solution: `The angle between $\\vec{A}$ and $-\\vec{B}$ is $180^\\circ - 60^\\circ = 120^\\circ$:
+$$|\\vec{A} - \\vec{B}| = \\sqrt{5^2 + 5^2 + 2(5)(5)\\cos 120^\\circ} = 2 \\times 5 \\cos 60^\\circ = 5\\text{ units}$$`
+      },
+      {
+        id: 8,
+        subject: `PHYSICAL CHEM • ATOMIC STRUCTURE`,
+        type: `mcq`,
+        text: `An electron travels with velocity $x\\text{ m s}^{-1}$. For a proton to have the exact same de-Broglie wavelength, its velocity will be approximately (N. Awasthi Q91):`,
+        options: [`1840 x`, `x / 1840`, `1840 / x`, `x`],
+        answer: 1,
+        solution: `Since $\\lambda = \\frac{h}{mv}$ is equal for both particles, $m_e v_e = m_p v_p$. Since $m_p \\approx 1840 m_e$, we get $v_p \\approx \\frac{x}{1840}$.`
+      },
+      {
+        id: 9,
+        subject: `PHYSICAL CHEM • CHEMICAL EQUILIBRIUM`,
+        type: `integer`,
+        text: `For $A_2(g) + B_2(g) \\rightleftharpoons 2AB(g)$, $10\\text{ mol}$ of $A_2$, $15\\text{ mol}$ of $B_2$, and $5\\text{ mol}$ of $AB$ are placed in a $2\\text{ L}$ vessel. At equilibrium, $[AB] = 7.5\\text{ M}$ (N. Awasthi Q70). Find the integer value of $2K_c$.`,
+        answer: 9,
+        solution: `Initial concentrations in $2\\text{ L}$: $[A_2]_0 = 5\\text{ M}$, $[B_2]_0 = 7.5\\text{ M}$, $[AB]_0 = 2.5\\text{ M}$.
+At equilibrium $[AB] = 2.5 + 2x = 7.5 \\implies x = 2.5\\text{ M}$.
+Thus $[A_2] = 5 - 2.5 = 2.5\\text{ M}$ and $[B_2] = 7.5 - 2.5 = 5.0\\text{ M}$.
+$$K_c = \\frac{(7.5)^2}{2.5 \\times 5.0} = 4.5 \\implies 2K_c = 9$$`
+      },
+      {
+        id: 10,
+        subject: `PHYSICS • SIMPLE HARMONIC MOTION`,
+        type: `integer`,
+        text: `A seconds pendulum has time period $T = 2\\text{ s}$ at a place where $g = \\pi^2\\text{ m s}^{-2}$. Find its length in meters (HC Verma Ch 12 Ex 32).`,
+        answer: 1,
+        solution: `Using $T = 2\\pi\\sqrt{\\frac{L}{g}}$:
+$$2 = 2\\pi\\sqrt{\\frac{L}{\\pi^2}} \\implies 1 = \\sqrt{L} \\implies L = 1\\text{ m}$$`
+      }
+    ];
+
+    const FORMULAS = [
+      {
+        id: `f-1`,
+        chapter: `Electrostatics`,
+        title: `Electric Field on Axis of Uniformly Charged Disc`,
+        eq: `$$E = \\frac{\\sigma}{2\\epsilon_0}\\left(1 - \\frac{x}{\\sqrt{x^2 + R^2}}\\right)$$`,
+        notes: `σ = surface charge density (C/m²), R = disc radius. As R → ∞ (infinite sheet), E → σ/(2ε₀).`
+      },
+      {
+        id: `f-2`,
+        chapter: `Electrostatics`,
+        title: `Parallel Plate Capacitor Energy & Dielectric Shift`,
+        eq: `$$C = \\frac{K\\epsilon_0 A}{d}, \\quad U = \\frac{1}{2}CV^2 = \\frac{Q^2}{2C}$$`,
+        notes: `Trap: Battery connected keeps V constant (U increases by K); battery disconnected keeps Q constant (U drops by 1/K).`
+      },
+      {
+        id: `f-3`,
+        chapter: `Electrostatics`,
+        title: `Gauss's Law & Conducting Surface Field`,
+        eq: `$$\\oint \\vec{E}\\cdot d\\vec{A} = \\frac{q_{\\text{enc}}}{\\epsilon_0}, \\quad E_{\\text{conductor}} = \\frac{\\sigma}{\\epsilon_0}$$`,
+        notes: `Conducting plate carries charge on outer surface so factor is σ/ε₀, double that of a single thin non-conducting sheet.`
+      },
+      {
+        id: `f-4`,
+        chapter: `Thermodynamics`,
+        title: `First Law Sign Convention (Physics vs Chemistry)`,
+        eq: `$$\\Delta U = Q - W_{\\text{by gas}} \\text{ (Physics)}, \\quad \\Delta U = q + w_{\\text{on gas}} \\text{ (Chem)}$$`,
+        notes: `Critical JEE Trap: In Chemistry w = -∫P_ext dV; in Physics W = +∫P dV. Always check subject convention before substituting.`
+      },
+      {
+        id: `f-5`,
+        chapter: `Thermodynamics`,
+        title: `Adiabatic Process & Work Done`,
+        eq: `$$PV^{\\gamma} = \\text{const}, \\quad W_{\\text{rev}} = \\frac{nR(T_1 - T_2)}{\\gamma - 1}$$`,
+        notes: `For irreversible single-step adiabatic expansion against constant P_ext, use nC_v(T₂ - T₁) = -P_ext(V₂ - V₁).`
+      },
+      {
+        id: `f-6`,
+        chapter: `Thermodynamics`,
+        title: `Carnot Heat Engine Efficiency & Entropy`,
+        eq: `$$\\eta = 1 - \\frac{T_C}{T_H} = \\frac{W_{\\text{net}}}{Q_H}, \\quad \\Delta S_{\\text{sys}} = nC_v\\ln\\frac{T_2}{T_1} + nR\\ln\\frac{V_2}{V_1}$$`,
+        notes: `Always convert temperatures T_C and T_H into Kelvin before computing efficiency.`
+      },
+      {
+        id: `f-7`,
+        chapter: `Rotational Dynamics`,
+        title: `Angular Momentum & Pure Rolling Incline Acceleration`,
+        eq: `$$\\vec{L} = I\\vec{\\omega} + \\vec{r}_{\\text{cm}} \\times M\\vec{v}_{\\text{cm}}, \\quad a = \\frac{g\\sin\\theta}{1 + I/(MR^2)}$$`,
+        notes: `Shape factors k = I/MR²: Ring = 1, Disc/Cylinder = 1/2, Hollow Sphere = 2/3, Solid Sphere = 2/5.`
+      },
+      {
+        id: `f-8`,
+        chapter: `Rotational Dynamics`,
+        title: `Parallel & Perpendicular Axis Theorems`,
+        eq: `$$I = I_{\\text{cm}} + Md^2, \\quad I_z = I_x + I_y \\text{ (planar lamina)}$$`,
+        notes: `Trap: Perpendicular axis theorem applies ONLY to planar 2D bodies, not 3D spheres or cylinders.`
+      },
+      {
+        id: `f-9`,
+        chapter: `Rotational Dynamics`,
+        title: `Instantaneous Axis of Rotation & Coupled Pulley`,
+        eq: `$$\\tau_{\\text{ext}} = I\\alpha, \\quad v = \\omega r_{\\text{IAOR}}$$`,
+        notes: `For a block hanging from a pulley of inertia I and radius R, tension on the two sides of the pulley is NOT equal.`
+      },
+      {
+        id: `f-10`,
+        chapter: `Electrochemistry`,
+        title: `Nernst Equation & Gibbs Free Energy`,
+        eq: `$$E_{\\text{cell}} = E^\\circ_{\\text{cell}} - \\frac{0.0591}{n}\\log Q \\text{ (at 298 K)}, \\quad \\Delta G = -nFE_{\\text{cell}}$$`,
+        notes: `Remember E° is an intensive property (never multiply E° when scaling half-reactions; add ΔG° values instead).`
+      },
+      {
+        id: `f-11`,
+        chapter: `Electrochemistry`,
+        title: `Kohlrausch's Law & Ostwald Dilution Law`,
+        eq: `$$\\Lambda_m^\\circ(A_xB_y) = x\\lambda^\\circ_+ + y\\lambda^\\circ_-, \\quad K_a = \\frac{C\\alpha^2}{1 - \\alpha}$$`,
+        notes: `Degree of dissociation α = Λ_m / Λ_m°. Verify α < 0.05 before dropping (1 - α) in denominator.`
+      },
+      {
+        id: `f-12`,
+        chapter: `Electrochemistry`,
+        title: `Faraday's Laws of Electrolysis`,
+        eq: `$$m = \\frac{E \\cdot I \\cdot t}{96500}, \\quad E = \\frac{M}{n_f}$$`,
+        notes: `1 Faraday = 96,485 C/mol (≈ 96,500 C/mol). Multiply by current efficiency if less than 100%.`
+      },
+      {
+        id: `f-13`,
+        chapter: `Wave Optics`,
+        title: `YDSE Fringe Width & Resultant Intensity`,
+        eq: `$$\\beta = \\frac{\\lambda D}{d}, \\quad I = I_1 + I_2 + 2\\sqrt{I_1 I_2}\\cos\\phi$$`,
+        notes: `For identical slits (I₁ = I₂ = I₀), I_max = 4I₀ and I_min = 0. Phase difference φ = (2π/λ)Δx.`
+      },
+      {
+        id: `f-14`,
+        chapter: `Wave Optics`,
+        title: `Thin Glass Slab Optical Path Shift`,
+        eq: `$$\\Delta x = (\\mu - 1)t, \\quad \\Delta y = \\frac{(\\mu - 1)t D}{d}$$`,
+        notes: `Central fringe shifts toward the slit covered by the dielectric slab; fringe width β remains unchanged.`
+      },
+      {
+        id: `f-15`,
+        chapter: `Wave Optics`,
+        title: `Bichromatic Fringe Coincidence Condition`,
+        eq: `$$n_1 \\beta_1 = n_2 \\beta_2 \\implies n_1 \\lambda_1 = n_2 \\lambda_2$$`,
+        notes: `Lowest integer pair (n₁, n₂) gives the first non-zero distance where two wavelengths overlap brightly.`
+      },
+      {
+        id: `f-16`,
+        chapter: `Chemical Kinetics`,
+        title: `First-Order Integrated Rate & Half-Life`,
+        eq: `$$k = \\frac{2.303}{t}\\log\\frac{[A]_0}{[A]_t}, \\quad t_{1/2} = \\frac{0.693}{k}$$`,
+        notes: `Ratio benchmark: t_{99.9%} = 10 × t_{50%}, t_{99%} = 2 × t_{90%}, t_{75%} = 2 × t_{50%}.`
+      },
+      {
+        id: `f-17`,
+        chapter: `Chemical Kinetics`,
+        title: `Arrhenius Equation & Temperature Coefficient`,
+        eq: `$$k = A e^{-E_a / RT}, \\quad \\log\\frac{k_2}{k_1} = \\frac{E_a}{2.303 R}\\left(\\frac{1}{T_1} - \\frac{1}{T_2}\\right)$$`,
+        notes: `Watch units: E_a is often given in kJ/mol while R = 8.314 J/(mol·K). Multiply E_a by 1000!`
+      },
+      {
+        id: `f-18`,
+        chapter: `Chemical Kinetics`,
+        title: `Zero & Second Order Half-Lives`,
+        eq: `$$t_{1/2}^{(0)} = \\frac{[A]_0}{2k}, \\quad t_{1/2}^{(2)} = \\frac{1}{k[A]_0}$$`,
+        notes: `General rule for nth order reaction: t_{1/2} ∝ [A]₀^(1 - n).`
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PERSISTENCE (notebookAppApi)
+    // =========================================================================
+
+    let appState = {
+      solvedPracticeIds: [],
+      pinnedFormulaIds: [],
+      cbtAnswers: {},
+      cbtStatus: {},
+      cbtSecondsLeft: 1500,
+      cbtSubmitted: false,
+      cbtScore: null,
+      sandboxMode: `ydse`,
+      sandboxParams: [0.5, 580, 1.5, 0]
+    };
+
+    let activeSimChapterFilter = `all`;
+    let activeSimSearch = ``;
+    let activePracticeBook = `hcv`;
+    let activePracticeTier = `all`;
+    let activePracticeId = `hcv-1`;
+    let selectedPracticeMcqOption = null;
+
+    let activeCbtIndex = 0;
+    let cbtTimerInterval = null;
+    let cbtTimerRunning = false;
+
+    let activeFormulaFilter = `all`;
+    let activeFormulaSearch = ``;
+
+    // Sandbox animation & 3D state
+    let simAnimId = null;
+    let simPlaying = true;
+    let simPhase = 0;
+    let is3DMode = false;
+    let threeRenderer = null;
+    let threeScene = null;
+    let threeCamera = null;
+    let threeMeshGroup = null;
+    let threeAnimId = null;
+
+    const SANDBOX_CONFIGS = {
+      ydse: {
+        tag: `WAVE OPTICS • HIGH WEIGHTAGE`,
+        title: `Young's Double Slit Interference (YDSE)`,
+        caption: `Adjust slit separation d, wavelength λ, screen distance D, and slab thickness t (μ = 1.5).`,
+        eq: `$$\\beta = \\frac{\\lambda D}{d}, \\quad \\Delta y = (\\mu - 1)t \\frac{D}{d}$$`,
+        params: [
+          { label: `Slit Separation d`, unit: `mm`, min: 0.1, max: 2.0, step: 0.05, def: 0.5 },
+          { label: `Wavelength λ`, unit: `nm`, min: 400, max: 700, step: 10, def: 580 },
+          { label: `Screen Distance D`, unit: `m`, min: 0.5, max: 3.0, step: 0.1, def: 1.5 },
+          { label: `Slab Thickness t`, unit: `μm`, min: 0, max: 12, step: 0.5, def: 0 }
+        ],
+        telLabels: [`Fringe Width β`, `Slab Shift Δy`, `Angular Width θ`, `Central Ratio I/I₀`]
+      },
+      pv: {
+        tag: `THERMODYNAMICS • HIGH WEIGHTAGE`,
+        title: `Carnot Cycle & Adiabatic P–V Loop Engine`,
+        caption: `Explore isothermal and adiabatic P–V trajectories, piston stroke, and reversible efficiency.`,
+        eq: `$$\\eta = 1 - \\frac{T_C}{T_H}, \\quad W_{\\text{net}} = nR(T_H - T_C)\\ln r$$`,
+        params: [
+          { label: `Hot Source Temp T_H`, unit: `K`, min: 350, max: 1000, step: 10, def: 650 },
+          { label: `Cold Sink Temp T_C`, unit: `K`, min: 150, max: 450, step: 10, def: 300 },
+          { label: `Expansion Ratio r`, unit: `V₂/V₁`, min: 1.5, max: 6.0, step: 0.1, def: 3.0 },
+          { label: `Adiabatic Index γ`, unit: `Cp/Cv`, min: 1.33, max: 1.67, step: 0.01, def: 1.40 }
+        ],
+        telLabels: [`Carnot Efficiency η`, `Net Work (1 mol)`, `Heat Absorbed Q_H`, `ΔU (Full Cycle)`]
+      },
+      electro: {
+        tag: `ELECTROSTATICS • HIGH WEIGHTAGE`,
+        title: `Two-Charge Vector Field & Probe Analyzer`,
+        caption: `Adjust charges q₁ and q₂, dipole half-spacing a, and axial probe x-position.`,
+        eq: `$$E_x = k\\left(\\frac{q_1}{r_1^2} \\pm \\frac{q_2}{r_2^2}\\right), \\quad V = k\\left(\\frac{q_1}{r_1} + \\frac{q_2}{r_2}\\right)$$` ,
+        params: [
+          { label: `Left Charge q₁`, unit: `μC`, min: -20, max: 20, step: 1, def: 10 },
+          { label: `Right Charge q₂`, unit: `μC`, min: -20, max: 20, step: 1, def: -10 },
+          { label: `Separation 2a`, unit: `cm`, min: 4, max: 16, step: 0.5, def: 8 },
+          { label: `Probe Offset x`, unit: `cm`, min: -6, max: 6, step: 0.5, def: 2 }
+        ],
+        telLabels: [`Net Field |E|`, `Potential V(x)`, `Dipole Moment p`, `Null / Force Dir`]
+      },
+      rot: {
+        tag: `ROTATIONAL DYNAMICS • HIGH WEIGHTAGE`,
+        title: `Coupled Pulley-Wheel Incline (HC Verma Ch 10)`,
+        caption: `Vary incline θ, block mass M, wheel inertia factor k = I/MR², and kinetic friction μ.`,
+        eq: `$$a = \\frac{Mg(\\sin\\theta - \\mu\\cos\\theta)}{M + I/R^2}, \\quad \\alpha = \\frac{a}{R}$$`,
+        params: [
+          { label: `Incline Angle θ`, unit: `deg`, min: 15, max: 60, step: 1, def: 30 },
+          { label: `Block Mass M`, unit: `kg`, min: 1, max: 12, step: 0.5, def: 4 },
+          { label: `Wheel Shape k (I/MR²)`, unit: `ratio`, min: 0.4, max: 1.0, step: 0.1, def: 0.5 },
+          { label: `Friction Coeff μ`, unit: `μ`, min: 0.0, max: 0.45, step: 0.05, def: 0.15 }
+        ],
+        telLabels: [`Acceleration a`, `String Tension T`, `Angular Accel α`, `Net Torque τ`]
+      },
+      kinetics: {
+        tag: `CHEMICAL KINETICS • HIGH WEIGHTAGE`,
+        title: `Order-Resolved Reactor & Integrated Rate Curves`,
+        caption: `Compare 0th, 1st, and 2nd order decay kinetics with live reactant concentration curves.`,
+        eq: `$$[A]_t = [A]_0 e^{-kt}, \\quad t_{1/2}^{(1)} = \\frac{\\ln 2}{k}$$`,
+        params: [
+          { label: `Rate Constant k`, unit: `s⁻¹`, min: 0.05, max: 1.0, step: 0.05, def: 0.25 },
+          { label: `Initial [A]₀`, unit: `M`, min: 0.2, max: 2.0, step: 0.1, def: 1.0 },
+          { label: `Reaction Order n`, unit: `0/1/2`, min: 0, max: 2, step: 1, def: 1 },
+          { label: `Temperature T`, unit: `K`, min: 270, max: 450, step: 5, def: 320 }
+        ],
+        telLabels: [`Half-Life t₁/₂`, `[A] at t = 4s`, `Initial Rate r₀`, `Eff. k(T)`]
+      },
+      echem: {
+        tag: `ELECTROCHEMISTRY • HIGH WEIGHTAGE`,
+        title: `Galvanic & Concentration Cell Nernst Simulator`,
+        caption: `Vary [Anode] and [Cathode] molarities, temperature T, and standard cell EMF E°.`,
+        eq: `$$E_{\\text{cell}} = E^\\circ - \\frac{RT}{nF}\\ln\\frac{[\\text{Anode}]}{[\\text{Cathode}]}$$`,
+        params: [
+          { label: `Anode [Zn²⁺]`, unit: `M`, min: 0.01, max: 2.0, step: 0.05, def: 0.10 },
+          { label: `Cathode [Cu²⁺]`, unit: `M`, min: 0.01, max: 2.0, step: 0.05, def: 1.00 },
+          { label: `Temperature T`, unit: `K`, min: 250, max: 380, step: 5, def: 298 },
+          { label: `Standard EMF E°`, unit: `V`, min: 0.0, max: 1.5, step: 0.05, def: 1.10 }
+        ],
+        telLabels: [`Cell EMF E_cell`, `Gibbs ΔG (n=2)`, `Reaction Q`, `Spontaneity`]
+      }
+    };
+
+    function getCssToken(name, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+
+    async function saveAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Ignore persistence errors silently in standalone mode
+      }
+    }
+
+    async function loadAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const loaded = await window.notebookAppApi.getAppState();
+          if (loaded && typeof loaded === `object`) {
+            appState = Object.assign({}, appState, loaded);
+          }
+        }
+      } catch (e) {
+        // Use defaults
+      }
+    }
+
+    function renderLatexIn(el) {
+      if (!el || typeof window.renderMathInElement !== `function`) return;
+      try {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `$`, right: `$`, display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (e) {
+        // Fallback plain text
+      }
+    }
+
+    function updateKpiBoard() {
+      const totalPractice = PRACTICE_BANK.hcv.length + PRACTICE_BANK.awasthi.length;
+      const solvedCount = appState.solvedPracticeIds.length;
+      const pct = Math.round((solvedCount / totalPractice) * 100);
+
+      const solvedEl = document.getElementById(`kpi-solved-count`);
+      if (solvedEl) solvedEl.textContent = `${solvedCount} / ${totalPractice}`;
+
+      const pctEl = document.getElementById(`kpi-solved-pct`);
+      if (pctEl) pctEl.textContent = `${pct}% Mastery Tracked`;
+
+      const cbtScoreEl = document.getElementById(`kpi-cbt-score`);
+      if (cbtScoreEl) {
+        cbtScoreEl.textContent = appState.cbtScore !== null ? `${appState.cbtScore} / 40` : `— / 40`;
+      }
+
+      const pinnedEl = document.getElementById(`kpi-pinned-count`);
+      if (pinnedEl) pinnedEl.textContent = `${appState.pinnedFormulaIds.length} Saved`;
+    }
+
+    // =========================================================================
+    // 3. SIMULATION LIBRARY CARDS
+    // =========================================================================
+
+    function renderSimulationCards() {
+      const grid = document.getElementById(`sim-cards-grid`);
+      const countLbl = document.getElementById(`sim-count-label`);
+      if (!grid) return;
+
+      const q = activeSimSearch.trim().toLowerCase();
+      const filtered = SIMULATIONS.filter((s) => {
+        const matchChap = activeSimChapterFilter === `all` || s.chapter === activeSimChapterFilter;
+        const matchSearch = !q || s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.chapter.toLowerCase().includes(q);
+        return matchChap && matchSearch;
+      });
+
+      if (countLbl) {
+        countLbl.textContent = `Showing ${filtered.length} simulation${filtered.length === 1 ? `` : `s`}`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="panel" style="grid-column: 1 / -1;"><p>No simulations match "${q}". Try clearing the search or choosing "All Chapters".</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((s) => `
+        <article class="sim-card">
+          <div>
+            <div class="sim-meta-row">
+              <span class="badge badge-blue">${s.chapter}</span>
+              <span class="badge ${s.weightage === `High Weightage` ? `badge-sage` : `badge-amber`}">${s.weightage}</span>
+            </div>
+            <h3 style="margin-top: var(--space-sm);">${s.title}</h3>
+            <p style="margin-top: var(--space-xs); font-size: 0.9rem;">${s.desc}</p>
+          </div>
+          <div class="sim-formula-preview">${s.formula}</div>
+          <div class="sim-card-footer">
+            <span class="data-label">${s.subject} • ${s.engine}</span>
+            <button type="button" class="btn btn-sm btn-primary" onclick="launchSimulationInSandbox('${s.id}')">Launch in Sandbox</button>
+          </div>
+        </article>
+      `).join(``);
+
+      renderLatexIn(grid);
+    }
+
+    function filterSims(chapter, btn) {
+      activeSimChapterFilter = chapter;
+      const group = btn ? btn.parentElement : null;
+      if (group) {
+        Array.from(group.querySelectorAll(`.chip`)).forEach((c) => c.classList.remove(`is-active`));
+      }
+      if (btn) btn.classList.add(`is-active`);
+      renderSimulationCards();
+    }
+
+    function searchSims(val) {
+      activeSimSearch = val || ``;
+      renderSimulationCards();
+    }
+
+    function launchSimulationInSandbox(simId) {
+      const sim = SIMULATIONS.find((item) => item.id === simId);
+      if (!sim) return;
+      switchSandboxMode(sim.mode, sim.presets, sim.title);
+      const sb = document.getElementById(`sandbox`);
+      if (sb) sb.scrollIntoView({ behavior: `smooth` });
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE HTML5 CANVAS & THREE.JS SANDBOX
+    // =========================================================================
+
+    function switchSandboxMode(mode, customPresets, customTitle) {
+      if (!SANDBOX_CONFIGS[mode]) return;
+      appState.sandboxMode = mode;
+      const cfg = SANDBOX_CONFIGS[mode];
+
+      const modeIds = [`ydse`, `pv`, `electro`, `rot`, `kinetics`, `echem`];
+      modeIds.forEach((m) => {
+        const b = document.getElementById(`mode-btn-${m}`);
+        if (b) b.classList.toggle(`is-active`, m === mode);
+      });
+
+      const tagEl = document.getElementById(`sandbox-chapter-tag`);
+      const titleEl = document.getElementById(`sandbox-title`);
+      const capEl = document.getElementById(`sandbox-caption`);
+      const eqEl = document.getElementById(`sandbox-equation-box`);
+
+      if (tagEl) tagEl.textContent = cfg.tag;
+      if (titleEl) titleEl.textContent = customTitle || cfg.title;
+      if (capEl) capEl.textContent = cfg.caption;
+      if (eqEl) {
+        eqEl.innerHTML = cfg.eq;
+        renderLatexIn(eqEl);
+      }
+
+      const vals = customPresets || cfg.params.map((p) => p.def);
+      appState.sandboxParams = vals.slice();
+
+      for (let i = 1; i <= 4; i++) {
+        const p = cfg.params[i - 1];
+        const lbl = document.getElementById(`lbl-p${i}`);
+        const unit = document.getElementById(`unit-p${i}`);
+        const slider = document.getElementById(`slider-p${i}`);
+        const num = document.getElementById(`num-p${i}`);
+        const telLbl = document.getElementById(`tel-lbl-${i}`);
+
+        if (lbl) lbl.textContent = p.label;
+        if (unit) unit.textContent = p.unit;
+        if (telLbl) telLbl.textContent = cfg.telLabels[i - 1];
+        if (slider) {
+          slider.min = p.min;
+          slider.max = p.max;
+          slider.step = p.step;
+          slider.value = vals[i - 1];
+        }
+        if (num) {
+          num.min = p.min;
+          num.max = p.max;
+          num.step = p.step;
+          num.value = vals[i - 1];
+        }
+      }
+
+      updateSandboxTelemetry();
+      if (is3DMode) buildThreeSceneForMode();
+      saveAppState();
+    }
+
+    function syncParamFromSlider(idx, val) {
+      const parsed = parseFloat(val);
+      if (Number.isNaN(parsed)) return;
+      appState.sandboxParams[idx - 1] = parsed;
+      const num = document.getElementById(`num-p${idx}`);
+      if (num) num.value = parsed;
+      updateSandboxTelemetry();
+      if (is3DMode) buildThreeSceneForMode();
+      saveAppState();
+    }
+
+    function syncParamFromNumber(idx, val) {
+      const parsed = parseFloat(val);
+      if (Number.isNaN(parsed)) return;
+      appState.sandboxParams[idx - 1] = parsed;
+      const slider = document.getElementById(`slider-p${idx}`);
+      if (slider) slider.value = parsed;
+      updateSandboxTelemetry();
+      if (is3DMode) buildThreeSceneForMode();
+      saveAppState();
+    }
+
+    function resetSandboxDefaults() {
+      const cfg = SANDBOX_CONFIGS[appState.sandboxMode];
+      if (!cfg) return;
+      switchSandboxMode(appState.sandboxMode, cfg.params.map((p) => p.def));
+    }
+
+    function toggleSimPlay() {
+      simPlaying = !simPlaying;
+      const btn = document.getElementById(`btn-sim-toggle`);
+      if (btn) btn.textContent = simPlaying ? `Pause` : `Play`;
+    }
+
+    function updateSandboxTelemetry() {
+      const mode = appState.sandboxMode;
+      const [p1, p2, p3, p4] = appState.sandboxParams;
+      const setTel = (idx, txt) => {
+        const el = document.getElementById(`tel-val-${idx}`);
+        if (el) el.textContent = txt;
+      };
+
+      if (mode === `ydse`) {
+        const beta = ((p2 * 1e-9) * p3) / (p1 * 1e-3) * 1e3; // mm
+        const shift = (0.5 * p4 * 1e-6 * p3) / (p1 * 1e-3) * 1e3; // mm (mu=1.5)
+        const theta = ((p2 * 1e-9) / (p1 * 1e-3)) * (180 / Math.PI); // deg
+        const phi0 = (2 * Math.PI * 0.5 * p4 * 1e-6) / (p2 * 1e-9);
+        const iRatio = 4 * Math.pow(Math.cos(phi0 / 2), 2);
+        setTel(1, `${beta.toFixed(2)} mm`);
+        setTel(2, `${shift.toFixed(2)} mm`);
+        setTel(3, `${theta.toFixed(3)}°`);
+        setTel(4, `${iRatio.toFixed(2)} I₀`);
+      } else if (mode === `pv`) {
+        const eta = Math.max(0, (1 - p2 / p1) * 100);
+        const wNet = 8.314 * (p1 - p2) * Math.log(p3);
+        const qH = 8.314 * p1 * Math.log(p3);
+        setTel(1, `${eta.toFixed(1)}%`);
+        setTel(2, `${(wNet / 1000).toFixed(2)} kJ/mol`);
+        setTel(3, `${(qH / 1000).toFixed(2)} kJ/mol`);
+        setTel(4, `0.00 kJ (Cyclic)`);
+      } else if (mode === `electro`) {
+        const ke = 8.99; // 1e9 * 1e-6 / 1e-4 => scaled kN/C
+        const halfA = p3 / 2;
+        const r1 = p4 - (-halfA);
+        const r2 = p4 - halfA;
+        const e1 = Math.abs(r1) < 0.3 ? 0 : (ke * p1 * 1e5) / (r1 * Math.abs(r1));
+        const e2 = Math.abs(r2) < 0.3 ? 0 : (ke * p2 * 1e5) / (r2 * Math.abs(r2));
+        const eNet = e1 + e2;
+        const vNet = (Math.abs(r1) < 0.3 || Math.abs(r2) < 0.3) ? 0 : 8.99e5 * (p1 / Math.abs(r1) + p2 / Math.abs(r2));
+        const dipole = Math.abs(p1 - p2) * 0.5 * p3 * 0.01;
+        setTel(1, `${(eNet / 1000).toFixed(1)} kN/C`);
+        setTel(2, `${(vNet / 1000).toFixed(1)} kV`);
+        setTel(3, `${dipole.toFixed(2)} μC·m`);
+        setTel(4, eNet >= 0 ? `+X Directed` : `−X Directed`);
+      } else if (mode === `rot`) {
+        const rad = (p1 * Math.PI) / 180;
+        const g = 9.81;
+        const num = g * (Math.sin(rad) - p4 * Math.cos(rad));
+        const a = Math.max(0, num / (1 + p3));
+        const T = p2 * p3 * a;
+        const alpha = a / 0.25; // R = 0.25 m
+        const tau = T * 0.25;
+        setTel(1, `${a.toFixed(2)} m/s²`);
+        setTel(2, `${T.toFixed(2)} N`);
+        setTel(3, `${alpha.toFixed(1)} rad/s²`);
+        setTel(4, `${tau.toFixed(2)} N·m`);
+      } else if (mode === `kinetics`) {
+        const tFactor = Math.pow(2, (p4 - 300) / 25);
+        const kEff = p1 * tFactor;
+        let tHalf = 0;
+        let a4 = 0;
+        let r0 = 0;
+        if (p3 === 0) {
+          tHalf = p2 / (2 * kEff);
+          a4 = Math.max(0, p2 - kEff * 4);
+          r0 = kEff;
+        } else if (p3 === 1) {
+          tHalf = Math.LN2 / kEff;
+          a4 = p2 * Math.exp(-kEff * 4);
+          r0 = kEff * p2;
+        } else {
+          tHalf = 1 / (kEff * p2);
+          a4 = p2 / (1 + kEff * p2 * 4);
+          r0 = kEff * p2 * p2;
+        }
+        setTel(1, `${tHalf.toFixed(2)} s`);
+        setTel(2, `${a4.toFixed(3)} M`);
+        setTel(3, `${r0.toFixed(3)} M/s`);
+        setTel(4, `${kEff.toFixed(3)}`);
+      } else if (mode === `echem`) {
+        const Q = p1 / Math.max(0.005, p2);
+        const RTnF = (8.314 * p3) / (2 * 96485);
+        const emf = p4 - RTnF * Math.log(Q);
+        const dG = -2 * 96.485 * emf;
+        setTel(1, `${emf.toFixed(3)} V`);
+        setTel(2, `${dG.toFixed(1)} kJ/mol`);
+        setTel(3, `${Q.toFixed(2)}`);
+        setTel(4, emf > 0 ? `Spontaneous` : `Non-Spontaneous`);
+      }
+    }
+
+    function wavelengthToRgb(nm) {
+      let r = 0, g = 0, b = 0;
+      if (nm >= 400 && nm < 440) { r = -(nm - 440) / 40; b = 1; }
+      else if (nm >= 440 && nm < 490) { g = (nm - 440) / 50; b = 1; }
+      else if (nm >= 490 && nm < 510) { g = 1; b = -(nm - 510) / 20; }
+      else if (nm >= 510 && nm < 580) { r = (nm - 510) / 70; g = 1; }
+      else if (nm >= 580 && nm < 645) { r = 1; g = -(nm - 645) / 65; }
+      else { r = 1; }
+      return `${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}`;
+    }
+
+    function renderCanvasFrame() {
+      const canvas = document.getElementById(`sim-canvas`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+
+      const w = canvas.offsetWidth || 640;
+      const h = canvas.offsetHeight || 410;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+
+      if (simPlaying) simPhase += 0.035;
+
+      const bg = getCssToken(`--surface-container-low`, `#0b101b`);
+      const primary = getCssToken(`--primary`, `#3b82f6`);
+      const bright = getCssToken(`--primary-bright`, `#38bdf8`);
+      const sage = getCssToken(`--tertiary`, `#34d399`);
+      const amber = getCssToken(`--warning`, `#f59e0b`);
+      const err = getCssToken(`--error`, `#f87171`);
+      const textCol = getCssToken(`--on-surface`, `#eef4ff`);
+      const mutedCol = getCssToken(`--on-surface-variant`, `#94a6c4`);
+      const gridCol = getCssToken(`--outline-variant`, `#1c2840`);
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle coordinate grid
+      ctx.strokeStyle = gridCol;
+      ctx.lineWidth = 1;
+      for (let gx = 40; gx < w; gx += 40) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 40; gy < h; gy += 40) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      const [p1, p2, p3, p4] = appState.sandboxParams;
+      const mode = appState.sandboxMode;
+
+      if (mode === `ydse`) {
+        const rgb = wavelengthToRgb(p2);
+        const slitX = Math.round(w * 0.16);
+        const screenX = Math.round(w * 0.72);
+        const midY = h / 2;
+        const slitGap = 18 + p1 * 38;
+        const s1y = midY - slitGap / 2;
+        const s2y = midY + slitGap / 2;
+
+        // Slit barrier
+        ctx.fillStyle = mutedCol;
+        ctx.fillRect(slitX - 3, 20, 6, s1y - 25);
+        ctx.fillRect(slitX - 3, s1y + 5, 6, slitGap - 10);
+        ctx.fillRect(slitX - 3, s2y + 5, 6, h - s2y - 25);
+
+        // Glass slab on upper slit
+        if (p4 > 0) {
+          ctx.fillStyle = `rgba(56, 189, 248, 0.45)`;
+          ctx.strokeStyle = bright;
+          ctx.fillRect(slitX + 6, s1y - 10, 4 + p4 * 1.3, 20);
+          ctx.strokeRect(slitX + 6, s1y - 10, 4 + p4 * 1.3, 20);
+        }
+
+        // Propagating wavefront rings
+        const waveStep = Math.max(12, (p2 / 700) * 26);
+        for (let r = (simPhase * 22) % waveStep; r < screenX - slitX; r += waveStep) {
+          ctx.strokeStyle = `rgba(${rgb}, 0.28)`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(slitX, s1y, r, -Math.PI / 2.2, Math.PI / 2.2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(slitX, s2y, r, -Math.PI / 2.2, Math.PI / 2.2);
+          ctx.stroke();
+        }
+
+        // Screen fringe intensity band & curve
+        const betaPx = ((p2 * 1e-9 * p3) / (p1 * 1e-3)) * 1e3 * 12;
+        const shiftPx = ((0.5 * p4 * 1e-6 * p3) / (p1 * 1e-3)) * 1e3 * 12;
+
+        ctx.beginPath();
+        for (let py = 20; py <= h - 20; py++) {
+          const dy = (midY - shiftPx) - py;
+          const phase = (Math.PI * dy) / Math.max(8, betaPx);
+          const intensity = Math.pow(Math.cos(phase), 2);
+          ctx.fillStyle = `rgba(${rgb}, ${intensity.toFixed(2)})`;
+          ctx.fillRect(screenX, py, 24, 1.5);
+
+          const gx = screenX + 34 + intensity * (w - screenX - 54);
+          if (py === 20) ctx.moveTo(gx, py);
+          else ctx.lineTo(gx, py);
+        }
+        ctx.strokeStyle = `rgb(${rgb})`;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Central maxima marker
+        const cmY = Math.max(25, Math.min(h - 25, midY - shiftPx));
+        ctx.strokeStyle = amber;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(slitX, midY);
+        ctx.lineTo(screenX + 28, cmY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = textCol;
+        ctx.font = `12px Geist Mono, monospace`;
+        ctx.fillText(`S1`, slitX - 24, s1y + 4);
+        ctx.fillText(`S2`, slitX - 24, s2y + 4);
+        ctx.fillText(`Intensity I(y)`, screenX + 32, 24);
+      } else if (mode === `pv`) {
+        const padL = 62, padR = 30, padT = 35, padB = 45;
+        const plotW = w * 0.62 - padL;
+        const plotH = h - padT - padB;
+
+        // Axes
+        ctx.strokeStyle = mutedCol;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.lineTo(padL + plotW, padT + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = mutedCol;
+        ctx.font = `12px Geist Mono, monospace`;
+        ctx.fillText(`P (atm)`, 10, padT + 14);
+        ctx.fillText(`Volume V (L)`, padL + plotW / 2 - 35, h - 14);
+
+        // Compute 4 Carnot corners in normalized space
+        const v1 = 1.0, v2 = p3;
+        const v3 = v2 * Math.pow(p1 / p2, 1 / (p4 - 1));
+        const v4 = v1 * Math.pow(p1 / p2, 1 / (p4 - 1));
+        const maxV = Math.max(v3 * 1.12, 4);
+        const maxP = p1 * 1.15;
+
+        const mapX = (v) => padL + ((v - 0.5) / maxV) * plotW;
+        const mapY = (p) => padT + plotH - (p / maxP) * plotH;
+
+        const pts = [];
+        // 1->2 Isothermal at T_H
+        for (let i = 0; i <= 20; i++) {
+          const v = v1 + (v2 - v1) * (i / 20);
+          pts.push({ x: mapX(v), y: mapY(p1 / v), c: err });
+        }
+        // 2->3 Adiabatic
+        for (let i = 1; i <= 20; i++) {
+          const v = v2 + (v3 - v2) * (i / 20);
+          const p = (p1 / v2) * Math.pow(v2 / v, p4);
+          pts.push({ x: mapX(v), y: mapY(p), c: amber });
+        }
+        // 3->4 Isothermal at T_C
+        for (let i = 1; i <= 20; i++) {
+          const v = v3 + (v4 - v3) * (i / 20);
+          pts.push({ x: mapX(v), y: mapY(p2 / v), c: bright });
+        }
+        // 4->1 Adiabatic
+        for (let i = 1; i <= 20; i++) {
+          const v = v4 + (v1 - v4) * (i / 20);
+          const p = (p2 / v4) * Math.pow(v4 / v, p4);
+          pts.push({ x: mapX(v), y: mapY(p), c: sage });
+        }
+
+        // Fill Work loop
+        ctx.beginPath();
+        pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.closePath();
+        ctx.fillStyle = `rgba(59, 130, 246, 0.20)`;
+        ctx.fill();
+        ctx.strokeStyle = bright;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Moving piston state marker
+        const idx = Math.floor((simPhase * 10) % pts.length);
+        const cur = pts[idx];
+        ctx.fillStyle = amber;
+        ctx.beginPath();
+        ctx.arc(cur.x, cur.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Right-side animated Cylinder & Piston
+        const cylX = Math.round(w * 0.72);
+        const cylW = Math.min(120, w * 0.21);
+        const cylY = 55;
+        const cylH = h - 110;
+        const pistonNorm = (cur.x - padL) / plotW;
+        const pisY = cylY + 28 + pistonNorm * (cylH - 60);
+
+        ctx.strokeStyle = mutedCol;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(cylX, cylY, cylW, cylH);
+        ctx.fillStyle = `rgba(56, 189, 248, 0.16)`;
+        ctx.fillRect(cylX + 2, pisY, cylW - 4, cylY + cylH - pisY - 2);
+        ctx.fillStyle = primary;
+        ctx.fillRect(cylX + 2, pisY - 10, cylW - 4, 12);
+        ctx.fillStyle = textCol;
+        ctx.font = `12px Geist Mono, monospace`;
+        ctx.fillText(`PISTON`, cylX + 22, cylY - 12);
+      } else if (mode === `electro`) {
+        const cx = w / 2, cy = h / 2;
+        const sepPx = p3 * 18;
+        const q1x = cx - sepPx / 2;
+        const q2x = cx + sepPx / 2;
+        const probeX = cx + p4 * 18;
+
+        // Vector field grid arrows
+        for (let gx = 45; gx < w - 30; gx += 48) {
+          for (let gy = 40; gy < h - 30; gy += 48) {
+            const dx1 = gx - q1x, dy1 = gy - cy;
+            const dx2 = gx - q2x, dy2 = gy - cy;
+            const r1sq = Math.max(250, dx1 * dx1 + dy1 * dy1);
+            const r2sq = Math.max(250, dx2 * dx2 + dy2 * dy2);
+            const ex = p1 * dx1 / Math.pow(r1sq, 1.35) + p2 * dx2 / Math.pow(r2sq, 1.35);
+            const ey = p1 * dy1 / Math.pow(r1sq, 1.35) + p2 * dy2 / Math.pow(r2sq, 1.35);
+            const mag = Math.hypot(ex, ey) || 1;
+            const len = Math.min(18, Math.max(6, mag * 8000));
+            const ux = ex / mag, uy = ey / mag;
+
+            ctx.strokeStyle = `rgba(56, 189, 248, 0.55)`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(gx - ux * len * 0.5, gy - uy * len * 0.5);
+            ctx.lineTo(gx + ux * len * 0.5, gy + uy * len * 0.5);
+            ctx.stroke();
+
+            ctx.fillStyle = bright;
+            ctx.beginPath();
+            ctx.arc(gx + ux * len * 0.5, gy + uy * len * 0.5, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Charges
+        const drawCharge = (x, y, q, lbl) => {
+          ctx.beginPath();
+          ctx.arc(x, y, 16, 0, Math.PI * 2);
+          ctx.fillStyle = q >= 0 ? primary : err;
+          ctx.fill();
+          ctx.strokeStyle = textCol;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = textCol;
+          ctx.font = `12px Geist Mono, monospace`;
+          ctx.fillText(`${lbl} (${q > 0 ? `+` : ``}${q})`, x - 26, y - 24);
+        };
+        drawCharge(q1x, cy, p1, `q₁`);
+        drawCharge(q2x, cy, p2, `q₂`);
+
+        // Probe marker
+        ctx.strokeStyle = amber;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(probeX, cy, 9 + Math.sin(simPhase * 2) * 2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = amber;
+        ctx.fillText(`Probe P`, probeX - 24, cy + 28);
+      } else if (mode === `rot`) {
+        const rad = (p1 * Math.PI) / 180;
+        const baseX = w * 0.16, baseY = h * 0.82;
+        const slopeLen = Math.min(w * 0.62, 360);
+        const topX = baseX + slopeLen * Math.cos(rad);
+        const topY = baseY - slopeLen * Math.sin(rad);
+
+        // Incline wedge
+        ctx.beginPath();
+        ctx.moveTo(baseX, baseY);
+        ctx.lineTo(topX, baseY);
+        ctx.lineTo(topX, topY);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(30, 41, 59, 0.75)`;
+        ctx.fill();
+        ctx.strokeStyle = mutedCol;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Rotating Wheel at top
+        const wheelR = 28;
+        const wx = topX + 10, wy = topY - 12;
+        ctx.save();
+        ctx.translate(wx, wy);
+        ctx.rotate(-simPhase * (1 + Math.sin(rad)));
+        ctx.beginPath();
+        ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(59, 130, 246, 0.25)`;
+        ctx.fill();
+        ctx.strokeStyle = bright;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        for (let k = 0; k < 4; k++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(wheelR, 0); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Sliding block along slope
+        const slideT = 0.25 + ((simPhase * 0.18) % 0.6);
+        const bx = topX - slideT * slopeLen * Math.cos(rad);
+        const by = topY + slideT * slopeLen * Math.sin(rad);
+
+        // String from wheel to block
+        ctx.strokeStyle = amber;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(wx - wheelR * Math.sin(rad), wy - wheelR * Math.cos(rad));
+        ctx.lineTo(bx, by - 14);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(-rad);
+        ctx.fillStyle = primary;
+        ctx.strokeStyle = textCol;
+        ctx.fillRect(-18, -28, 36, 28);
+        ctx.strokeRect(-18, -28, 36, 28);
+        ctx.fillStyle = textCol;
+        ctx.font = `11px Geist Mono, monospace`;
+        ctx.fillText(`${p2}kg`, -14, -10);
+        ctx.restore();
+
+        ctx.fillStyle = textCol;
+        ctx.font = `12px Geist Mono, monospace`;
+        ctx.fillText(`θ = ${p1}° • I = ${p3}MR²`, baseX + 14, baseY - 10);
+      } else if (mode === `kinetics`) {
+        const padL = 58, padT = 36, plotW = w * 0.56 - padL, plotH = h - 80;
+        ctx.strokeStyle = mutedCol;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.lineTo(padL + plotW, padT + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = mutedCol;
+        ctx.font = `12px Geist Mono, monospace`;
+        ctx.fillText(`[A] (M)`, 8, padT + 14);
+        ctx.fillText(`Time t (0 – 10 s)`, padL + plotW / 2 - 45, h - 14);
+
+        const tFactor = Math.pow(2, (p4 - 300) / 25);
+        const kEff = p1 * tFactor;
+        const maxT = 10;
+
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const t = (i / 80) * maxT;
+          let conc = p2;
+          if (p3 === 0) conc = Math.max(0, p2 - kEff * t);
+          else if (p3 === 1) conc = p2 * Math.exp(-kEff * t);
+          else conc = p2 / (1 + kEff * p2 * t);
+
+          const x = padL + (t / maxT) * plotW;
+          const y = padT + plotH - (conc / 2.2) * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = bright;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Molecular reactor box on right
+        const rx = w * 0.64, ry = 42, rw = w * 0.31, rh = h - 84;
+        ctx.strokeStyle = mutedCol;
+        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.fillStyle = textCol;
+        ctx.fillText(`REACTOR (${p4} K)`, rx + 10, ry - 10);
+
+        const tNow = (simPhase * 1.2) % maxT;
+        let fracA = 1;
+        if (p3 === 0) fracA = Math.max(0, 1 - (kEff * tNow) / p2);
+        else if (p3 === 1) fracA = Math.exp(-kEff * tNow);
+        else fracA = 1 / (1 + kEff * p2 * tNow);
+
+        const totalMols = 28;
+        const numA = Math.round(fracA * totalMols);
+        for (let m = 0; m < totalMols; m++) {
+          const mx = rx + 14 + ((Math.sin(m * 17.3 + simPhase * (1 + tFactor)) * 0.5 + 0.5) * (rw - 28));
+          const my = ry + 14 + ((Math.cos(m * 23.1 + simPhase * (1 + tFactor)) * 0.5 + 0.5) * (rh - 28));
+          ctx.beginPath();
+          ctx.arc(mx, my, 5, 0, Math.PI * 2);
+          ctx.fillStyle = m < numA ? primary : sage;
+          ctx.fill();
+        }
+      } else if (mode === `echem`) {
+        const lx = w * 0.14, rx = w * 0.62, by = h * 0.35, bw = w * 0.24, bh = h * 0.52;
+        // Two half-cell beakers
+        ctx.strokeStyle = mutedCol;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(lx, by, bw, bh);
+        ctx.strokeRect(rx, by, bw, bh);
+
+        // Electrolytes
+        ctx.fillStyle = `rgba(59, 130, 246, ${0.12 + Math.min(0.4, p1 * 0.2)})`;
+        ctx.fillRect(lx + 2, by + 30, bw - 4, bh - 32);
+        ctx.fillStyle = `rgba(56, 189, 248, ${0.12 + Math.min(0.4, p2 * 0.2)})`;
+        ctx.fillRect(rx + 2, by + 30, bw - 4, bh - 32);
+
+        // Electrodes
+        ctx.fillStyle = mutedCol;
+        ctx.fillRect(lx + 24, by - 16, 18, bh * 0.72);
+        ctx.fillStyle = amber;
+        ctx.fillRect(rx + bw - 42, by - 16, 18, bh * 0.72);
+
+        // Salt bridge
+        ctx.strokeStyle = textCol;
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(lx + bw - 22, by + 55);
+        ctx.lineTo(lx + bw - 22, by - 25);
+        ctx.lineTo(rx + 22, by - 25);
+        ctx.lineTo(rx + 22, by + 55);
+        ctx.stroke();
+
+        // External wire & Voltmeter
+        ctx.strokeStyle = bright;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(lx + 33, by - 16);
+        ctx.lineTo(lx + 33, 42);
+        ctx.lineTo(rx + bw - 33, 42);
+        ctx.lineTo(rx + bw - 33, by - 16);
+        ctx.stroke();
+
+        // Animated electron pulse along wire
+        const Q = p1 / Math.max(0.005, p2);
+        const emf = p4 - ((8.314 * p3) / (2 * 96485)) * Math.log(Q);
+        const dir = emf >= 0 ? 1 : -1;
+        const eFrac = ((simPhase * 0.35 * dir) % 1 + 1) % 1;
+        const ex = (lx + 33) + eFrac * ((rx + bw - 33) - (lx + 33));
+        ctx.fillStyle = sage;
+        ctx.beginPath();
+        ctx.arc(ex, 42, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Voltmeter box
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = primary;
+        ctx.fillRect(w / 2 - 48, 22, 96, 38);
+        ctx.strokeRect(w / 2 - 48, 22, 96, 38);
+        ctx.fillStyle = bright;
+        ctx.font = `13px Geist Mono, monospace`;
+        ctx.fillText(`${emf.toFixed(3)} V`, w / 2 - 34, 46);
+
+        ctx.fillStyle = textCol;
+        ctx.font = `12px Geist Mono, monospace`;
+        ctx.fillText(`Anode ${p1}M`, lx + 12, by + bh + 20);
+        ctx.fillText(`Cathode ${p2}M`, rx + 12, by + bh + 20);
+      }
+
+      simAnimId = requestAnimationFrame(renderCanvasFrame);
+    }
+
+    // 3D WebGL Mode (Three.js 0.160.0)
+    function toggle3DView() {
+      is3DMode = !is3DMode;
+      const canvas2d = document.getElementById(`sim-canvas`);
+      const box3d = document.getElementById(`three-container`);
+      const btn = document.getElementById(`btn-toggle-3d`);
+
+      if (!canvas2d || !box3d || !btn) return;
+      if (is3DMode) {
+        canvas2d.style.display = `none`;
+        box3d.style.display = `block`;
+        btn.textContent = `2D Canvas View`;
+        initAndStart3D();
+      } else {
+        box3d.style.display = `none`;
+        canvas2d.style.display = `block`;
+        btn.textContent = `3D Rig View`;
+        if (threeAnimId) cancelAnimationFrame(threeAnimId);
+      }
+    }
+
+    function initAndStart3D() {
+      const container = document.getElementById(`three-container`);
+      if (!container || typeof THREE === `undefined`) return;
+
+      if (!threeRenderer) {
+        try {
+          threeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+          const cw = container.offsetWidth || 640;
+          const ch = container.offsetHeight || 410;
+          threeRenderer.setSize(cw, ch);
+          container.innerHTML = ``;
+          container.appendChild(threeRenderer.domElement);
+
+          threeScene = new THREE.Scene();
+          threeCamera = new THREE.PerspectiveCamera(48, cw / ch, 0.1, 100);
+          threeCamera.position.set(0, 2.5, 6.2);
+          threeCamera.lookAt(0, 0, 0);
+
+          const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+          const dir = new THREE.DirectionalLight(0x38bdf8, 1.4);
+          dir.position.set(4, 6, 5);
+          threeScene.add(ambient);
+          threeScene.add(dir);
+
+          threeMeshGroup = new THREE.Group();
+          threeScene.add(threeMeshGroup);
+        } catch (e) {
+          container.innerHTML = `<div style="padding: 2rem; color: var(--on-surface-variant);">WebGL context unavailable in this viewer; use 2D Canvas View for full simulation.</div>`;
+          return;
+        }
+      }
+
+      buildThreeSceneForMode();
+      if (threeAnimId) cancelAnimationFrame(threeAnimId);
+
+      function animate3D() {
+        if (!is3DMode) return;
+        if (threeMeshGroup && simPlaying) {
+          threeMeshGroup.rotation.y += 0.012;
+        }
+        if (threeRenderer && threeScene && threeCamera) {
+          threeRenderer.render(threeScene, threeCamera);
+        }
+        threeAnimId = requestAnimationFrame(animate3D);
+      }
+      animate3D();
+    }
+
+    function buildThreeSceneForMode() {
+      if (!threeMeshGroup || typeof THREE === `undefined`) return;
+      while (threeMeshGroup.children.length > 0) {
+        threeMeshGroup.remove(threeMeshGroup.children[0]);
+      }
+
+      const mode = appState.sandboxMode;
+      const [p1, p2, p3] = appState.sandboxParams;
+      const blueMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.3, metalness: 0.4 });
+      const cyanMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.5 });
+      const amberMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.4 });
+
+      if (mode === `rot`) {
+        const wheelGeo = p3 >= 0.85 ? new THREE.TorusGeometry(1.3, 0.25, 16, 48) : new THREE.CylinderGeometry(1.3, 1.3, 0.4, 32);
+        const wheel = new THREE.Mesh(wheelGeo, cyanMat);
+        if (p3 < 0.85) wheel.rotation.x = Math.PI / 2;
+        threeMeshGroup.add(wheel);
+
+        const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 2.8, 16), amberMat);
+        axle.rotation.x = Math.PI / 2;
+        threeMeshGroup.add(axle);
+      } else if (mode === `electro`) {
+        const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 24), p1 >= 0 ? blueMat : amberMat);
+        s1.position.x = -1.4;
+        const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 24), p2 >= 0 ? blueMat : amberMat);
+        s2.position.x = 1.4;
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.8, 12), cyanMat);
+        rod.rotation.z = Math.PI / 2;
+        threeMeshGroup.add(s1, s2, rod);
+      } else if (mode === `ydse`) {
+        const slitPlate = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.2, 2.4), blueMat);
+        slitPlate.position.x = -1.6;
+        const screenPlate = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.4, 2.8), cyanMat);
+        screenPlate.position.x = 1.8;
+        const beam1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.4, 12), amberMat);
+        beam1.rotation.z = Math.PI / 2;
+        beam1.position.set(0.1, 0.4, 0);
+        const beam2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.4, 12), amberMat);
+        beam2.rotation.z = Math.PI / 2;
+        beam2.position.set(0.1, -0.4, 0);
+        threeMeshGroup.add(slitPlate, screenPlate, beam1, beam2);
+      } else if (mode === `pv`) {
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.4, 28, 1, true), cyanMat);
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.16, 28), blueMat);
+        base.position.y = -1.2;
+        const piston = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.28, 28), amberMat);
+        piston.position.y = 0.2 + ((p3 - 1.5) / 4.5) * 0.6;
+        threeMeshGroup.add(cyl, base, piston);
+      } else if (mode === `echem`) {
+        const anode = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.8, 0.35), blueMat);
+        anode.position.set(-1.3, 0, 0);
+        const cathode = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.8, 0.35), amberMat);
+        cathode.position.set(1.3, 0, 0);
+        const bridge = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.12, 12, 32, Math.PI), cyanMat);
+        bridge.position.y = 0.8;
+        threeMeshGroup.add(anode, cathode, bridge);
+      } else {
+        // 3D Molecular Kinetics Reactor Cluster
+        for (let i = 0; i < 12; i++) {
+          const ang = (i / 12) * Math.PI * 2;
+          const rad = 1.2 + (i % 3) * 0.35;
+          const mol = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 18), i % 2 === 0 ? blueMat : cyanMat);
+          mol.position.set(Math.cos(ang) * rad, Math.sin(ang * 2) * 0.7, Math.sin(ang) * rad);
+          threeMeshGroup.add(mol);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. H.C. VERMA & N. AWASTHI PRACTICE MODULES
+    // =========================================================================
+
+    function selectPracticeBook(book) {
+      activePracticeBook = book;
+      activePracticeTier = `all`;
+
+      const hcvBtn = document.getElementById(`book-btn-hcv`);
+      const awBtn = document.getElementById(`book-btn-awasthi`);
+      if (hcvBtn) hcvBtn.classList.toggle(`is-active`, book === `hcv`);
+      if (awBtn) awBtn.classList.toggle(`is-active`, book === `awasthi`);
+
+      const list = PRACTICE_BANK[book] || [];
+      if (list.length > 0) activePracticeId = list[0].id;
+      renderPracticeTierChips();
+      renderPracticeList();
+      renderActivePracticeQuestion();
+    }
+
+    function renderPracticeTierChips() {
+      const container = document.getElementById(`practice-tier-chips`);
+      if (!container) return;
+      const tiers = activePracticeBook === `hcv`
+        ? [`all`, `Objective I`, `Objective II`, `Exercises`]
+        : [`all`, `Level 1`, `Level 2`, `Level 3`, `Level 4`];
+
+      container.innerHTML = tiers.map((t) => `
+        <button type="button" class="chip ${activePracticeTier === t ? `is-active` : ``}" onclick="setPracticeTier('${t}')">
+          ${t === `all` ? `All Tiers` : t}
+        </button>
+      `).join(``);
+    }
+
+    function setPracticeTier(tier) {
+      activePracticeTier = tier;
+      const filtered = getFilteredPracticeList();
+      if (filtered.length > 0 && !filtered.some((q) => q.id === activePracticeId)) {
+        activePracticeId = filtered[0].id;
+      }
+      renderPracticeTierChips();
+      renderPracticeList();
+      renderActivePracticeQuestion();
+    }
+
+    function getFilteredPracticeList() {
+      const all = PRACTICE_BANK[activePracticeBook] || [];
+      if (activePracticeTier === `all`) return all;
+      return all.filter((q) => q.tier === activePracticeTier);
+    }
+
+    function renderPracticeList() {
+      const listEl = document.getElementById(`practice-problem-list`);
+      const progEl = document.getElementById(`practice-progress-text`);
+      if (!listEl) return;
+
+      const items = getFilteredPracticeList();
+      const solvedInView = items.filter((q) => appState.solvedPracticeIds.includes(q.id)).length;
+      if (progEl) progEl.textContent = `${solvedInView} / ${items.length} Solved in Current View`;
+
+      listEl.innerHTML = items.map((q) => {
+        const isSolved = appState.solvedPracticeIds.includes(q.id);
+        return `
+          <button type="button" class="problem-item-btn ${q.id === activePracticeId ? `is-active` : ``}" onclick="openPracticeQuestion('${q.id}')">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <span class="data-label">${q.tier}</span>
+              ${isSolved ? `<span class="badge badge-sage">Solved</span>` : ``}
+            </div>
+            <strong style="font-size: 0.92rem;">${q.title}</strong>
+            <span style="font-size: 0.78rem; color: var(--on-surface-variant);">${q.chapter}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function openPracticeQuestion(id) {
+      activePracticeId = id;
+      selectedPracticeMcqOption = null;
+      renderPracticeList();
+      renderActivePracticeQuestion();
+    }
+
+    function renderActivePracticeQuestion() {
+      const q = (PRACTICE_BANK[activePracticeBook] || []).find((item) => item.id === activePracticeId);
+      if (!q) return;
+
+      const tierEl = document.getElementById(`prac-badge-tier`);
+      const chapEl = document.getElementById(`prac-chapter-ref`);
+      const titleEl = document.getElementById(`prac-question-title`);
+      const bodyEl = document.getElementById(`prac-question-body`);
+      const optArea = document.getElementById(`prac-options-area`);
+      const numArea = document.getElementById(`prac-numeric-area`);
+      const numInput = document.getElementById(`prac-numeric-input`);
+      const fbEl = document.getElementById(`prac-feedback`);
+      const solBox = document.getElementById(`prac-solution-box`);
+      const solText = document.getElementById(`prac-solution-text`);
+
+      if (tierEl) tierEl.textContent = q.tier;
+      if (chapEl) chapEl.textContent = q.chapter;
+      if (titleEl) titleEl.textContent = q.title;
+      if (bodyEl) bodyEl.innerHTML = q.body;
+      if (fbEl) { fbEl.className = `feedback-msg`; fbEl.textContent = ``; }
+      if (solBox) solBox.classList.remove(`is-visible`);
+      if (solText) solText.innerHTML = q.solution.replace(/\n/g, `<br>`);
+
+      if (q.type === `mcq`) {
+        if (optArea) {
+          optArea.style.display = `grid`;
+          optArea.innerHTML = q.options.map((opt, idx) => `
+            <button type="button" class="option-btn ${selectedPracticeMcqOption === idx ? `is-selected` : ``}" onclick="selectPracticeOption(${idx}, this)">
+              <span class="data-label">(${String.fromCharCode(65 + idx)})</span>
+              <span>${opt}</span>
+            </button>
+          `).join(``);
+        }
+        if (numArea) numArea.style.display = `none`;
+      } else {
+        if (optArea) optArea.style.display = `none`;
+        if (numArea) numArea.style.display = `block`;
+        if (numInput) numInput.value = ``;
+      }
+
+      renderLatexIn(document.getElementById(`practice-stage`));
+    }
+
+    function selectPracticeOption(idx, btn) {
+      selectedPracticeMcqOption = idx;
+      const area = document.getElementById(`prac-options-area`);
+      if (area) {
+        Array.from(area.querySelectorAll(`.option-btn`)).forEach((b) => b.classList.remove(`is-selected`));
+      }
+      if (btn) btn.classList.add(`is-selected`);
+    }
+
+    function checkPracticeAnswer() {
+      const q = (PRACTICE_BANK[activePracticeBook] || []).find((item) => item.id === activePracticeId);
+      const fbEl = document.getElementById(`prac-feedback`);
+      if (!q || !fbEl) return;
+
+      let isCorrect = false;
+      if (q.type === `mcq`) {
+        if (selectedPracticeMcqOption === null) {
+          fbEl.className = `feedback-msg is-err`;
+          fbEl.textContent = `Select an option (A–D) before checking.`;
+          return;
+        }
+        isCorrect = selectedPracticeMcqOption === q.answer;
+        const area = document.getElementById(`prac-options-area`);
+        if (area) {
+          Array.from(area.querySelectorAll(`.option-btn`)).forEach((b, idx) => {
+            b.classList.remove(`is-correct`, `is-wrong`);
+            if (idx === q.answer) b.classList.add(`is-correct`);
+            else if (idx === selectedPracticeMcqOption && !isCorrect) b.classList.add(`is-wrong`);
+          });
+        }
+      } else {
+        const inp = document.getElementById(`prac-numeric-input`);
+        const val = inp ? parseFloat(inp.value) : NaN;
+        if (Number.isNaN(val)) {
+          fbEl.className = `feedback-msg is-err`;
+          fbEl.textContent = `Enter a valid number to check your answer.`;
+          return;
+        }
+        isCorrect = Math.abs(val - q.answer) <= (q.tolerance || 0.1);
+      }
+
+      if (isCorrect) {
+        fbEl.className = `feedback-msg is-ok`;
+        fbEl.textContent = `Correct! Marked as solved in your UrbanX mastery log.`;
+        if (!appState.solvedPracticeIds.includes(q.id)) {
+          appState.solvedPracticeIds.push(q.id);
+          renderPracticeList();
+          updateKpiBoard();
+          saveAppState();
+        }
+      } else {
+        fbEl.className = `feedback-msg is-err`;
+        fbEl.textContent = `Not quite — inspect the Kota chalkboard derivation below to verify the concept.`;
+      }
+    }
+
+    function togglePracticeSolution() {
+      const box = document.getElementById(`prac-solution-box`);
+      if (box) {
+        box.classList.toggle(`is-visible`);
+        renderLatexIn(box);
+      }
+    }
+
+    // =========================================================================
+    // 6. NTA-PATTERN CBT EXAM SIMULATOR
+    // =========================================================================
+
+    function formatTimeMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, `0`)}:${String(s).padStart(2, `0`)}`;
+    }
+
+    function toggleCbtTimer() {
+      if (cbtTimerRunning) {
+        clearInterval(cbtTimerInterval);
+        cbtTimerRunning = false;
+      } else {
+        cbtTimerRunning = true;
+        cbtTimerInterval = setInterval(() => {
+          if (appState.cbtSecondsLeft > 0) {
+            appState.cbtSecondsLeft -= 1;
+            const el = document.getElementById(`cbt-timer-display`);
+            if (el) el.textContent = formatTimeMMSS(appState.cbtSecondsLeft);
+            if (appState.cbtSecondsLeft % 10 === 0) saveAppState();
+          } else {
+            clearInterval(cbtTimerInterval);
+            cbtTimerRunning = false;
+            submitCbtExam();
+          }
+        }, 1000);
+      }
+    }
+
+    function renderCbtPalette() {
+      const pal = document.getElementById(`cbt-palette-grid`);
+      const ansTally = document.getElementById(`cbt-attempt-tally`);
+      const revTally = document.getElementById(`cbt-review-tally`);
+      if (!pal) return;
+
+      let answeredCount = 0;
+      let reviewCount = 0;
+
+      pal.innerHTML = CBT_QUESTIONS.map((q, idx) => {
+        const st = appState.cbtStatus[q.id] || `unvisited`;
+        if (st === `answered`) answeredCount++;
+        if (st === `review`) reviewCount++;
+        const cls = st === `answered` ? `status-answered` : st === `review` ? `status-review` : st === `visited` ? `status-visited` : ``;
+        return `
+          <button type="button" class="pal-btn ${cls} ${idx === activeCbtIndex ? `is-current` : ``}" onclick="jumpToCbtQuestion(${idx})">
+            ${idx + 1}
+          </button>
+        `;
+      }).join(``);
+
+      if (ansTally) ansTally.textContent = `${answeredCount} / ${CBT_QUESTIONS.length} Answered`;
+      if (revTally) revTally.textContent = `${reviewCount} Marked for Review`;
+    }
+
+    function jumpToCbtQuestion(idx) {
+      const curQ = CBT_QUESTIONS[activeCbtIndex];
+      if (curQ && !appState.cbtStatus[curQ.id]) {
+        appState.cbtStatus[curQ.id] = `visited`;
+      }
+      activeCbtIndex = idx;
+      const nextQ = CBT_QUESTIONS[activeCbtIndex];
+      if (nextQ && !appState.cbtStatus[nextQ.id]) {
+        appState.cbtStatus[nextQ.id] = `visited`;
+      }
+      renderCbtQuestion();
+      renderCbtPalette();
+    }
+
+    function renderCbtQuestion() {
+      const q = CBT_QUESTIONS[activeCbtIndex];
+      if (!q) return;
+
+      const subEl = document.getElementById(`cbt-q-subject`);
+      const hdrEl = document.getElementById(`cbt-q-header`);
+      const badgeEl = document.getElementById(`cbt-q-type-badge`);
+      const txtEl = document.getElementById(`cbt-question-text`);
+      const mcqArea = document.getElementById(`cbt-mcq-area`);
+      const intArea = document.getElementById(`cbt-integer-area`);
+      const intInp = document.getElementById(`cbt-integer-input`);
+      const solBox = document.getElementById(`cbt-instant-sol`);
+      const solBody = document.getElementById(`cbt-sol-body`);
+
+      if (subEl) subEl.textContent = q.subject;
+      if (hdrEl) hdrEl.textContent = `Question ${activeCbtIndex + 1} of ${CBT_QUESTIONS.length}`;
+      if (badgeEl) badgeEl.textContent = q.type === `mcq` ? `Single Correct (+4 / −1)` : `Integer Input (+4 / 0)`;
+      if (txtEl) txtEl.innerHTML = q.text;
+      if (solBox) solBox.classList.remove(`is-visible`);
+      if (solBody) solBody.innerHTML = q.solution.replace(/\n/g, `<br>`);
+
+      const savedResp = appState.cbtAnswers[q.id];
+
+      if (q.type === `mcq`) {
+        if (mcqArea) {
+          mcqArea.style.display = `grid`;
+          mcqArea.innerHTML = q.options.map((opt, idx) => `
+            <button type="button" class="option-btn ${savedResp === idx ? `is-selected` : ``}" onclick="selectCbtMcqOption(${idx})">
+              <span class="data-label">(${String.fromCharCode(65 + idx)})</span>
+              <span>${opt}</span>
+            </button>
+          `).join(``);
+        }
+        if (intArea) intArea.style.display = `none`;
+      } else {
+        if (mcqArea) mcqArea.style.display = `none`;
+        if (intArea) intArea.style.display = `block`;
+        if (intInp) intInp.value = savedResp !== undefined && savedResp !== null ? savedResp : ``;
+      }
+
+      const timerEl = document.getElementById(`cbt-timer-display`);
+      if (timerEl) timerEl.textContent = formatTimeMMSS(appState.cbtSecondsLeft);
+
+      renderLatexIn(document.getElementById(`cbt-exam`));
+    }
+
+    function selectCbtMcqOption(idx) {
+      const q = CBT_QUESTIONS[activeCbtIndex];
+      if (!q) return;
+      appState.cbtAnswers[q.id] = idx;
+      appState.cbtStatus[q.id] = `answered`;
+      renderCbtQuestion();
+      renderCbtPalette();
+      saveAppState();
+    }
+
+    function saveCbtIntegerResponse(val) {
+      const q = CBT_QUESTIONS[activeCbtIndex];
+      if (!q) return;
+      if (val === ``) {
+        delete appState.cbtAnswers[q.id];
+        appState.cbtStatus[q.id] = `visited`;
+      } else {
+        appState.cbtAnswers[q.id] = parseFloat(val);
+        appState.cbtStatus[q.id] = `answered`;
+      }
+      renderCbtPalette();
+      saveAppState();
+    }
+
+    function cbtSaveAndNext() {
+      const q = CBT_QUESTIONS[activeCbtIndex];
+      if (q && appState.cbtAnswers[q.id] !== undefined) {
+        appState.cbtStatus[q.id] = `answered`;
+      } else if (q) {
+        appState.cbtStatus[q.id] = `visited`;
+      }
+      const nextIdx = (activeCbtIndex + 1) % CBT_QUESTIONS.length;
+      jumpToCbtQuestion(nextIdx);
+    }
+
+    function cbtMarkForReview() {
+      const q = CBT_QUESTIONS[activeCbtIndex];
+      if (q) appState.cbtStatus[q.id] = `review`;
+      const nextIdx = (activeCbtIndex + 1) % CBT_QUESTIONS.length;
+      jumpToCbtQuestion(nextIdx);
+      saveAppState();
+    }
+
+    function cbtClearResponse() {
+      const q = CBT_QUESTIONS[activeCbtIndex];
+      if (!q) return;
+      delete appState.cbtAnswers[q.id];
+      appState.cbtStatus[q.id] = `visited`;
+      renderCbtQuestion();
+      renderCbtPalette();
+      saveAppState();
+    }
+
+    function toggleCbtInstantSolution() {
+      const solBox = document.getElementById(`cbt-instant-sol`);
+      if (solBox) {
+        solBox.classList.toggle(`is-visible`);
+        renderLatexIn(solBox);
+      }
+    }
+
+    function submitCbtExam() {
+      clearInterval(cbtTimerInterval);
+      cbtTimerRunning = false;
+
+      let totalScore = 0;
+      let correct = 0;
+      let wrong = 0;
+      let unattempted = 0;
+
+      CBT_QUESTIONS.forEach((q) => {
+        const resp = appState.cbtAnswers[q.id];
+        if (resp === undefined || resp === null || resp === ``) {
+          unattempted++;
+          return;
+        }
+        if (q.type === `mcq`) {
+          if (resp === q.answer) {
+            totalScore += 4;
+            correct++;
+          } else {
+            totalScore -= 1;
+            wrong++;
+          }
+        } else {
+          if (Math.abs(parseFloat(resp) - q.answer) < 0.05) {
+            totalScore += 4;
+            correct++;
+          } else {
+            wrong++;
+          }
+        }
+      });
+
+      appState.cbtSubmitted = true;
+      appState.cbtScore = totalScore;
+      updateKpiBoard();
+      saveAppState();
+
+      const resPanel = document.getElementById(`cbt-results-panel`);
+      const resSummary = document.getElementById(`cbt-results-summary`);
+      if (resPanel && resSummary) {
+        resPanel.classList.add(`is-visible`);
+        const acc = (correct + wrong) > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
+        resSummary.innerHTML = `
+          <p style="color: var(--on-surface); font-size: 1.05rem;">
+            <strong>Final Score: ${totalScore} / 40</strong> • Accuracy: <strong>${acc}%</strong>
+          </p>
+          <p style="margin-top: 4px; font-size: 0.9rem;">
+            Correct (+4): ${correct} | Incorrect: ${wrong} | Unattempted: ${unattempted}
+          </p>
+        `;
+      }
+    }
+
+    function resetCbtExam(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirm Reset?`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reset Test`;
+      }
+      clearInterval(cbtTimerInterval);
+      cbtTimerRunning = false;
+      appState.cbtAnswers = {};
+      appState.cbtStatus = {};
+      appState.cbtSecondsLeft = 1500;
+      appState.cbtSubmitted = false;
+      appState.cbtScore = null;
+      activeCbtIndex = 0;
+
+      const resPanel = document.getElementById(`cbt-results-panel`);
+      if (resPanel) resPanel.classList.remove(`is-visible`);
+
+      updateKpiBoard();
+      renderCbtPalette();
+      renderCbtQuestion();
+      saveAppState();
+    }
+
+    // =========================================================================
+    // 7. SEARCHABLE FORMULA HUB
+    // =========================================================================
+
+    function renderFormulaHub() {
+      const grid = document.getElementById(`formula-hub-grid`);
+      const countLbl = document.getElementById(`formula-count-label`);
+      if (!grid) return;
+
+      const q = activeFormulaSearch.trim().toLowerCase();
+      const filtered = FORMULAS.filter((f) => {
+        const matchFilter = activeFormulaFilter === `all`
+          || (activeFormulaFilter === `pinned` && appState.pinnedFormulaIds.includes(f.id))
+          || f.chapter === activeFormulaFilter;
+        const matchSearch = !q || f.title.toLowerCase().includes(q) || f.notes.toLowerCase().includes(q) || f.chapter.toLowerCase().includes(q);
+        return matchFilter && matchSearch;
+      });
+
+      if (countLbl) countLbl.textContent = `${filtered.length} Equations Shown`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="panel" style="grid-column: 1 / -1;"><p>No matching formulas found. Try clearing your filter or pinning formulas first.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((f) => {
+        const isPinned = appState.pinnedFormulaIds.includes(f.id);
+        return `
+          <article class="formula-card">
+            <div class="sim-meta-row">
+              <span class="badge badge-blue">${f.chapter}</span>
+              <button type="button" class="btn btn-sm ${isPinned ? `btn-primary` : `btn-ghost`}" onclick="toggleFormulaPin('${f.id}')">
+                ${isPinned ? `Pinned` : `Pin Formula`}
+              </button>
+            </div>
+            <h3>${f.title}</h3>
+            <div class="formula-math">${f.eq}</div>
+            <p style="font-size: 0.86rem;">${f.notes}</p>
+          </article>
+        `;
+      }).join(``);
+
+      renderLatexIn(grid);
+    }
+
+    function filterFormulas(cat, btn) {
+      activeFormulaFilter = cat;
+      const group = btn ? btn.parentElement : null;
+      if (group) {
+        Array.from(group.querySelectorAll(`.chip`)).forEach((c) => c.classList.remove(`is-active`));
+      }
+      if (btn) btn.classList.add(`is-active`);
+      renderFormulaHub();
+    }
+
+    function searchFormulas(val) {
+      activeFormulaSearch = val || ``;
+      renderFormulaHub();
+    }
+
+    function toggleFormulaPin(id) {
+      const idx = appState.pinnedFormulaIds.indexOf(id);
+      if (idx === -1) appState.pinnedFormulaIds.push(id);
+      else appState.pinnedFormulaIds.splice(idx, 1);
+      updateKpiBoard();
+      renderFormulaHub();
+      saveAppState();
+    }
+
+    // =========================================================================
+    // 8. UTILITIES & INIT
+    // =========================================================================
+
+    function copyOfficialEmail() {
+      const toast = document.getElementById(`footer-copy-toast`);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(`muizabdu@gmail.com`).then(() => {
+          if (toast) toast.textContent = `Copied muizabdu@gmail.com to clipboard.`;
+        }).catch(() => {
+          if (toast) toast.textContent = `Email: muizabdu@gmail.com`;
+        });
+      } else {
+        if (toast) toast.textContent = `Email: muizabdu@gmail.com`;
+      }
+    }
+
+    function handleImgFallback(imgEl) {
+      if (!imgEl) return;
+      imgEl.style.display = `none`;
+      if (imgEl.nextElementSibling) {
+        imgEl.nextElementSibling.style.display = `block`;
+      }
+    }
+
+    function exportStudyReport() {
+      const report = [
+        `UrbanX (Urban & Pluto) — JEE Prep Progress Export`,
+        `Practice Problems Solved: ${appState.solvedPracticeIds.join(`, `) || `None`}`,
+        `Latest CBT Score: ${appState.cbtScore !== null ? `${appState.cbtScore} / 40` : `Not submitted`}`,
+        `Pinned Formulas: ${appState.pinnedFormulaIds.join(`, `) || `None`}`
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: report,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `urbanx-jee-progress.txt`
+        });
+      } else {
+        const blob = new Blob([report], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement(`a`);
+        link.href = url;
+        link.download = `urbanx-jee-progress.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+      const btn = document.getElementById(`btn-export-progress`);
+      if (btn) {
+        const orig = btn.innerHTML;
+        btn.textContent = `Report Exported`;
+        setTimeout(() => { btn.innerHTML = orig; }, 1800);
+      }
+    }
+
+    async function initApp() {
+      await loadAppState();
+
+      if (typeof window.lucide !== `undefined` && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      renderSimulationCards();
+      switchSandboxMode(appState.sandboxMode || `ydse`, appState.sandboxParams);
+      selectPracticeBook(`hcv`);
+      renderCbtPalette();
+      renderCbtQuestion();
+      renderFormulaHub();
+      updateKpiBoard();
+      renderLatexIn(document.body);
+
+      if (simAnimId) cancelAnimationFrame(simAnimId);
+      renderCanvasFrame();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
